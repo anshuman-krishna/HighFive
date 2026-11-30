@@ -39,8 +39,8 @@ tests/
 layout, and returns landmarks translated to the wrist with palm span
 scaled to 1.
 
-`compare_gesture` returns accuracy in `[0, 1]`. bands: `correct >= 0.60`,
-`partial 0.40 to 0.60`, `incorrect < 0.40` (see `core/comparator.py`). a
+`compare_gesture` returns accuracy in `[0, 1]`. bands: `correct >= 0.50`,
+`partial 0.40 to 0.50`, `incorrect < 0.40` (see `core/comparator.py`). a
 mirrored reference is also tried so left-handed signers score fairly
 against right-handed references.
 

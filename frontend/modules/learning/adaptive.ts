@@ -9,7 +9,6 @@ export const SUCCESS_ACCURACY_FLOOR = 0.50;
 export const GREAT_ACCURACY = 0.70;
 export const EXCELLENT_ACCURACY = 0.85;
 export const SUCCESS_CONSECUTIVE = 5;
-export const MAX_INCORRECT_FOR_PASS = 10;
 
 export const SAMPLE_DEBOUNCE_MS = 200;
 

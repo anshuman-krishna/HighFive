@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  MAX_INCORRECT_FOR_PASS,
-  SUCCESS_ACCURACY_FLOOR,
-} from "@/modules/learning/adaptive";
+import { SUCCESS_ACCURACY_FLOOR } from "@/modules/learning/adaptive";
 import type { CompareResult } from "@/modules/mirror/comparator";
 import { GESTURE_LIST } from "@/modules/mirror/gestures";
 
@@ -169,9 +166,7 @@ export function useSimonSays() {
       holdRef.current = 0;
       return;
     }
-    const passed =
-      result.accuracy >= SUCCESS_ACCURACY_FLOOR &&
-      result.incorrectPoints.length <= MAX_INCORRECT_FOR_PASS;
+    const passed = result.accuracy >= SUCCESS_ACCURACY_FLOOR;
     holdRef.current = passed ? holdRef.current + 1 : 0;
     if (holdRef.current >= HOLD_SAMPLES) clearRound();
   }, []);

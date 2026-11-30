@@ -1,5 +1,6 @@
 "use client";
 
+import { SUCCESS_ACCURACY_FLOOR } from "@/modules/learning/adaptive";
 import type { TrendPoint } from "@/services/api";
 
 type Props = {
@@ -33,7 +34,7 @@ export function TrendChart({ trend }: Props) {
     trend.map((p, i) => `L ${x(i)},${y(p.accuracy)}`).join(" ") +
     ` L ${x(n - 1)},${padY + innerH} Z`;
 
-  const floorY = y(0.6);
+  const floorY = y(SUCCESS_ACCURACY_FLOOR);
 
   return (
     <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
@@ -42,7 +43,7 @@ export function TrendChart({ trend }: Props) {
           <p className="text-xs uppercase tracking-widest text-ink-faint">accuracy trend</p>
           <p className="font-display text-lg">last {n} sessions</p>
         </div>
-        <span className="text-xs text-ink-faint">dashed line · 0.60 success floor</span>
+        <span className="text-xs text-ink-faint">dashed line · {SUCCESS_ACCURACY_FLOOR.toFixed(2)} success floor</span>
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}

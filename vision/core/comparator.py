@@ -8,7 +8,7 @@ from .utils import LANDMARK_COUNT, mirror_horizontal, normalize_landmarks
 
 _JOINT_DRIFT_THRESHOLD = 0.22
 
-CORRECT = 0.60
+CORRECT = 0.50
 PARTIAL = 0.40
 EXCELLENT = 0.85
 

@@ -5,7 +5,6 @@ import { useAppStore, useStepMachineState } from "@/lib/store";
 import type { CompareResult } from "@/modules/mirror/comparator";
 import { postProgress } from "@/services/api";
 import {
-  MAX_INCORRECT_FOR_PASS,
   SAMPLE_DEBOUNCE_MS,
   SUCCESS_ACCURACY_FLOOR,
   SUCCESS_CONSECUTIVE,
@@ -61,9 +60,7 @@ export function useStepMachine({
     if (now - lastSampleAtRef.current < SAMPLE_DEBOUNCE_MS) return;
     lastSampleAtRef.current = now;
 
-    const passed =
-      result.accuracy >= SUCCESS_ACCURACY_FLOOR &&
-      result.incorrectPoints.length <= MAX_INCORRECT_FOR_PASS;
+    const passed = result.accuracy >= SUCCESS_ACCURACY_FLOOR;
     consecutiveRef.current = passed ? consecutiveRef.current + 1 : 0;
     const cleared = consecutiveRef.current >= SUCCESS_CONSECUTIVE;
     lastIncorrectRef.current = result.incorrectPoints;
