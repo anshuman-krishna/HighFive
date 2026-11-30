@@ -1,0 +1,56 @@
+# frontend
+
+next.js (app router) with typescript, tailwind, zustand, react-query, and
+framer motion. hand tracking runs in the browser through
+`@mediapipe/tasks-vision`, so no video ever leaves the device.
+
+## run
+
+```bash
+npm install
+npm run dev
+```
+
+opens on http://localhost:3000. set `NEXT_PUBLIC_API_URL` to point at the
+backend (defaults to `http://localhost:8000`). the app works without the
+backend too, falling back to a bundled catalog and cached data.
+
+checks:
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run build       # production build
+```
+
+## structure
+
+```
+app/         one folder per route: learn, mirror, live, alphabet, study,
+             play, flashcards, family, educator, create-routine
+components/  shared primitives (Button, Card, NetworkIndicator, ...)
+modules/     feature-scoped code (mirror, live, learning, games, study,
+             gamification, educator, profile, ...)
+hooks/       shared hooks
+lib/         zustand store, types, devlog
+services/    api client, http retry layer, localStorage cache + queue
+public/      pwa manifest, service worker, icons
+```
+
+## things worth knowing
+
+- on first use the hand tracking model (about 8 MB) downloads from
+  mediapipe's cdn; allow a second or two before tracking starts. the
+  service worker caches it for later visits.
+- the service worker only registers in production builds.
+- cached api payloads are versioned (`ENTRY_VERSION` in `services/cache.ts`)
+  and expire after 14 days. bump the version when a cached payload shape
+  changes.
+- progress posts carry idempotency keys and queue up while offline, so
+  retries and replays never double-count.
+- comparator math in `modules/mirror/comparator.ts` mirrors the python
+  package in `vision/`. if you touch one side, touch both;
+  `vision/tests/test_catalog_parity.py` will catch a mismatch.
+- the study section (`/study`) never touches the camera. its hand diagrams
+  are svgs drawn from the same reference vectors the comparator scores
+  against, and its spaced-repetition state lives in localStorage per
+  profile (`highfive.study.v1.*`).

@@ -1,0 +1,55 @@
+"use client";
+
+import { HandDiagram } from "./HandDiagram";
+import type { StudyCardData } from "./deck";
+
+type Props = {
+  card: StudyCardData;
+  flipped: boolean;
+  onFlip: () => void;
+};
+
+export function displayTerm(card: StudyCardData): string {
+  return card.kind === "letter" ? `the letter ${card.term}` : card.term;
+}
+
+export function StudyCard({ card, flipped, onFlip }: Props) {
+  return (
+    <button
+      type="button"
+      onClick={onFlip}
+      className="group relative h-[22rem] w-full max-w-md [perspective:1200px]"
+      aria-label={flipped ? "show the hand shape" : "reveal the answer"}
+    >
+      <div
+        className={`relative h-full w-full transition-transform duration-500 [transform-style:preserve-3d] ${
+          flipped ? "[transform:rotateY(180deg)]" : ""
+        }`}
+      >
+        <div className="absolute inset-0 flex flex-col items-center justify-between rounded-3xl border border-ink/10 bg-white p-6 shadow-soft [backface-visibility:hidden]">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+            what sign is this?
+          </span>
+          <HandDiagram
+            gestureId={card.id}
+            className="h-48 w-48"
+            label={`hand shape for ${displayTerm(card)}`}
+          />
+          <span className="text-xs text-ink-faint transition group-hover:text-ink-soft">
+            tap to reveal
+          </span>
+        </div>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl border border-ink/10 bg-gradient-to-br from-brand-100 via-white to-accent-mint/30 p-6 shadow-soft [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <span className="text-6xl leading-none" aria-hidden>
+            {card.symbol}
+          </span>
+          <span className="font-display text-3xl font-bold">{displayTerm(card)}</span>
+          <p className="max-w-xs text-center text-sm leading-relaxed text-ink-soft">
+            {card.clue}
+          </p>
+        </div>
+      </div>
+    </button>
+  );
+}

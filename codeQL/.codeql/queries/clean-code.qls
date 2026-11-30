@@ -1,0 +1,4 @@
+- description: HighFive clean-code query suite
+- queries: .
+  apply:
+  - tags contain: clean-code

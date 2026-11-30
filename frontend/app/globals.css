@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-surface text-ink antialiased;
+  font-feature-settings: "ss01", "cv02", "cv03", "cv04";
+}
+
+:where(a, button, input, textarea, select):focus-visible {
+  @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-surface;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-6 md:px-10;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-faint;
+  }
+
+  .scribble-underline {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .scribble-underline::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: -0.45em;
+    height: 0.45em;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'><path d='M2 10 C 30 2, 60 14, 100 8 S 170 2, 198 10' fill='none' stroke='%234b6eff' stroke-width='3' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  .text-rainbow {
+    background-image: linear-gradient(
+      110deg,
+      theme(colors.brand.500),
+      theme(colors.accent.lilac),
+      theme(colors.accent.mint),
+      theme(colors.accent.peach),
+      theme(colors.brand.500)
+    );
+    background-size: 300% 100%;
+    @apply animate-gradientShift bg-clip-text text-transparent;
+  }
+
+  .noise-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+  }
+
+  .text-shine {
+    background-image: linear-gradient(
+      90deg,
+      theme(colors.ink.DEFAULT) 0%,
+      theme(colors.ink.DEFAULT) 40%,
+      theme(colors.brand.500) 50%,
+      theme(colors.ink.DEFAULT) 60%,
+      theme(colors.ink.DEFAULT) 100%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer bg-clip-text text-transparent;
+  }
+
+  .bg-soft-grid {
+    @apply bg-grid-ink bg-grid-md;
+  }
+
+  .bg-soft-dots {
+    @apply bg-dots-ink bg-dots-sm;
+  }
+
+  .route-fade {
+    animation: routeFade 220ms ease-out both;
+  }
+
+  @keyframes routeFade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route-fade {
+      animation: none;
+    }
+  }
+}
