@@ -154,6 +154,7 @@ function build(
   }));
 }
 
+// keep in sync with vision/gestures/samples.py, same ids and vectors
 export const WORD_GESTURES: Record<WordGestureId, Reference> = {
   hello:     build("side",         ["ext", "ext", "ext", "ext"]),
   thank_you: build("side",         ["ext", "ext", "ext", "ext"], -0.35),
@@ -217,6 +218,7 @@ export const WORD_GESTURES: Record<WordGestureId, Reference> = {
   small:     build("corner",       ["fold", "fold", "fold", "fold"], 0.20),
 };
 
+// kept apart from words so live mode does not match letters
 export const ALPHABET_GESTURES: Record<LetterGestureId, Reference> = {
   letter_a: build("up",           ["fold", "fold", "fold", "fold"], -0.10),
   letter_b: build("across",       ["ext", "ext", "ext", "ext"]),

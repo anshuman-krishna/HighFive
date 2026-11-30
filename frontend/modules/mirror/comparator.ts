@@ -9,6 +9,7 @@ export type CompareResult = {
 };
 
 const JOINT_DRIFT_THRESHOLD = 0.22;
+// keep in step with SUCCESS_ACCURACY_FLOOR in modules/learning/adaptive.ts
 const CORRECT = 0.50;
 const PARTIAL = 0.40;
 

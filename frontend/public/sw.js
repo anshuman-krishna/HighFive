@@ -1,5 +1,7 @@
+// bump the version when precache or routing changes, old caches are purged on activate
 const CACHE = "highfive-static-v2";
 
+// cv engine assets are cache-first, pages network-first, api always network
 const CDN_HOSTS = ["storage.googleapis.com", "cdn.jsdelivr.net"];
 
 const PRECACHE = [

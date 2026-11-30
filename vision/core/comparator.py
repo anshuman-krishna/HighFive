@@ -57,6 +57,7 @@ def compare_gesture(
     sim, per_joint = _similarity(user_norm, reference)
     best_joint = per_joint
 
+    # also score against the mirrored pose so left-handed signers are not penalised
     if allow_mirror:
         mirrored = mirror_horizontal(reference)
         sim_m, per_joint_m = _similarity(user_norm, mirrored)

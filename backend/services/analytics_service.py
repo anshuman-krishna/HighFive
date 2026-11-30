@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from models.analytics import AnalyticsSnapshot, FingerHeat, TrendPoint, WeakGesture
 from services.progress_service import ProgressService, progress_service
 
+# mediapipe landmark indices per finger, same grouping as frontend/modules/learning/feedback.ts
 _FINGER_POINTS: dict[str, tuple[int, ...]] = {
     "thumb":  (1, 2, 3, 4),
     "index":  (5, 6, 7, 8),

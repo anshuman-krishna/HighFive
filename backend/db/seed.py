@@ -18,6 +18,7 @@ from services.routine_service import _SEED as ROUTINE_SEED
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
 
+# fixed seed keeps the mock db identical across runs
 _RNG_SEED = 20260614
 
 

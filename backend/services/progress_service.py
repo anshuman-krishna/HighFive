@@ -14,6 +14,7 @@ XP_PER_ROUTINE = 50
 XP_PERFECT_BONUS = 20
 PERFECT_ACCURACY_THRESHOLD = 0.95
 
+# level = floor(sqrt(xp / 50))
 def level_for(xp: int) -> int:
     return int(math.floor(math.sqrt(max(xp, 0) / 50)))
 

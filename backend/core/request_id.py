@@ -10,6 +10,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 HEADER_NAME = "x-request-id"
 
+# rejects oversized client ids so they never reach logs or headers
 _MAX_INBOUND_LENGTH = 128
 
 _request_id_var: ContextVar[str | None] = ContextVar("highfive_request_id", default=None)

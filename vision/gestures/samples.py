@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 
+# references are wrist-centred with palm span scaled to 1, keep in sync with frontend/modules/mirror/gestures.ts
 _FINGER_BASE_X: tuple[float, float, float, float] = (-0.22, 0.00, 0.22, 0.40)
 
 _THUMB_STATES: dict[str, list[list[float]]] = {

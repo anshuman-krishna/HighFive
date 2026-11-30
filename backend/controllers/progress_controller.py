@@ -15,6 +15,7 @@ from views.progress_view import (
 )
 
 
+# covers the longest realistic offline replay window
 _IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60
 
 

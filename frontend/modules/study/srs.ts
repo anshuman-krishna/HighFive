@@ -8,6 +8,7 @@ export type CardProgress = {
 
 export type StudyState = Record<string, CardProgress>;
 
+// leitner boxes 0 to 3, a miss resets to 0, a hit moves up one box
 export const MASTERED_BOX = 3;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

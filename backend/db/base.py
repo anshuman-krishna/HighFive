@@ -15,6 +15,7 @@ class Base(DeclarativeBase):
 
 def make_engine(url: str | None = None) -> Engine:
     url = url or settings.database_url
+    # sqlite connections are shared across fastapi's threadpool
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     return create_engine(url, connect_args=connect_args, future=True)
 

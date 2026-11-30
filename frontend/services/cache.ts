@@ -1,6 +1,7 @@
 const PREFIX = "highfive:cache:v1:";
 const QUEUE_KEY = "highfive:queue:v1";
 
+// bump when a cached payload shape changes
 const ENTRY_VERSION = 1;
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;

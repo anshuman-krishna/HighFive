@@ -267,6 +267,7 @@ const fallbackLessons: Lesson[] = [
   { id: "alphabet-z", title: "letter z", description: "point with the index and trace a clean z, three quick strokes.", difficulty: "growing", tags: ["alphabet", "fingerspelling"], gesture_ids: ["letter_z"], scenario_tag: "alphabet" },
 ];
 
+// keep in sync with backend/services/routine_service.py so the app works offline
 const fallbackRoutines: Routine[] = [
   {
     id: "greet-family",
@@ -825,6 +826,7 @@ export const fallbackProfiles: Profile[] = [
   },
 ];
 
+// read-through cache: fresh data when online, cached or fallback data when not
 async function getWithCache<T>(
   cacheKey: string,
   url: string,
@@ -964,6 +966,7 @@ function buildProgressBody(payload: ProgressPayload) {
   };
 }
 
+// failed posts are queued and replayed later, the idempotency key prevents double counting
 export async function postProgress(
   payload: ProgressPayload,
 ): Promise<ProgressPostResult | null> {
@@ -982,6 +985,7 @@ export async function postProgress(
   }
 }
 
+// one flush at a time, with exponential backoff between failed drains
 let _flushInFlight = false;
 let _flushFailures = 0;
 let _flushNotBefore = 0;

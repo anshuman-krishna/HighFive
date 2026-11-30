@@ -14,6 +14,7 @@ from routes import analytics, cv, health, lessons, profiles, progress, routines,
 
 def _configure_logging() -> None:
     root = logging.getLogger()
+    # skip if already configured, uvicorn --reload re-imports this module
     if any(getattr(h, "_highfive", False) for h in root.handlers):
         return
     handler = logging.StreamHandler()
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     return app
 
 
+# wrapped at the asgi layer so the request id is set before fastapi's exception handler runs
 fastapi_app: ASGIApp = create_app()
 fastapi_app = RateLimitMiddleware(ServerTimingMiddleware(fastapi_app))
 app: ASGIApp = RequestIdMiddleware(fastapi_app)
