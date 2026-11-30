@@ -26,8 +26,10 @@ npm run build       # production build
 
 ```
 app/         one folder per route: learn, mirror, live, alphabet, study,
-             play, flashcards, family, educator, create-routine
-components/  shared primitives (Button, Card, NetworkIndicator, ...)
+             play, flashcards, family, educator, create-routine,
+             login, goals, progress
+components/  shared primitives (Button, Card, NetworkIndicator, ...) and
+             form/ (slider, counter, choice cards, weekday picker, ...)
 modules/     feature-scoped code (mirror, live, learning, games, study,
              gamification, educator, profile, ...)
 hooks/       shared hooks
@@ -54,3 +56,10 @@ public/      pwa manifest, service worker, icons
   are svgs drawn from the same reference vectors the comparator scores
   against, and its spaced-repetition state lives in localStorage per
   profile (`highfive.study.v1.*`).
+- accounts are optional. `/login` signs in or registers; `/goals` and
+  `/progress` need a session. if the api is unreachable, sign-up falls
+  back to an account stored on this device only.
+- practice minutes are counted in `modules/goals/usePracticeClock.ts`
+  while a practice route is open and the tab is visible. they're kept per
+  profile per day in localStorage and synced to `/goals/{id}/practice`
+  every 30 seconds with idempotency keys.

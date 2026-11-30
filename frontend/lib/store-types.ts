@@ -53,7 +53,7 @@ export type MascotMood = "idle" | "happy" | "excited" | "encouraging" | "celebra
 
 export type GamificationEvent = {
   id: number;
-  kind: "xp" | "levelup" | "achievement" | "streak" | "profile";
+  kind: "xp" | "levelup" | "achievement" | "streak" | "profile" | "nudge";
   message: string;
   achievement?: Achievement;
   xp?: number;

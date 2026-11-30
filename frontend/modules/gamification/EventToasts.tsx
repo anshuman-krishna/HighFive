@@ -10,7 +10,7 @@ export function EventToasts() {
   useEffect(() => {
     if (!events.length) return;
     const timers = events.map((evt) =>
-      window.setTimeout(() => acknowledge(evt.id), 2600),
+      window.setTimeout(() => acknowledge(evt.id), evt.kind === "nudge" ? 6000 : 2600),
     );
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [events, acknowledge]);
@@ -33,7 +33,7 @@ export function EventToasts() {
   );
 }
 
-function styleFor(kind: "xp" | "levelup" | "achievement" | "streak" | "profile"): string {
+function styleFor(kind: "xp" | "levelup" | "achievement" | "streak" | "profile" | "nudge"): string {
   switch (kind) {
     case "xp":
       return "bg-brand-500/95 text-white";
@@ -45,5 +45,7 @@ function styleFor(kind: "xp" | "levelup" | "achievement" | "streak" | "profile")
       return "bg-accent-peach/95 text-ink";
     case "profile":
       return "bg-accent-lilac/95 text-ink";
+    case "nudge":
+      return "bg-ink/95 text-white";
   }
 }
