@@ -13,7 +13,9 @@ _log = logging.getLogger("highfive.rate_limit")
 
 
 # token bucket per ip and path, only active when HIGHFIVE_RATE_LIMIT is set
-LIMITED_PATHS = frozenset({"/cv/evaluate", "/progress", "/study/sessions"})
+LIMITED_PATHS = frozenset(
+    {"/cv/evaluate", "/progress", "/study/sessions", "/auth/login", "/auth/register"}
+)
 
 # caps memory if many distinct clients hit the api
 _MAX_BUCKETS = 4096

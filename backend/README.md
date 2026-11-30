@@ -50,6 +50,24 @@ running against the real app through a test client.
 - `GET /analytics/{profile_id}` accuracy trend, weak gestures, finger heat
 - `POST /study/sessions` tally a camera-free study session (browse or quiz)
 - `GET /study/{profile_id}` study totals per deck plus quiz accuracy
+- `POST /auth/register` make an account (learner, parent or educator) and
+  its profile; returns a bearer token. 409 if the email is taken
+- `POST /auth/login` returns a token; `remember: true` keeps it for 30
+  days instead of 12 hours
+- `GET /auth/me`, `POST /auth/logout` with `Authorization: Bearer <token>`
+- `GET /goals/{profile_id}?tz_offset_minutes=N` learning plan, today's
+  practice seconds and the last 35 days
+- `PUT /goals/{profile_id}` save a plan (minutes per day, practice days,
+  length, accuracy target, signs per day, reminder). also sets the daily
+  sign goal on `/progress`
+- `DELETE /goals/{profile_id}` drop the plan, practice history stays
+- `POST /goals/{profile_id}/practice` add practice seconds to a day;
+  idempotency key like `/progress`
+
+passwords are salted pbkdf2-sha256. accounts, sessions and plans live in
+memory like the rest of the services, so a restart clears them. there's a
+seeded demo account, `demo@highfive.app` / `practise-daily`, tied to the
+parent profile.
 
 ## configuration
 
