@@ -1,4 +1,4 @@
-## highfive
+## Highfive
 
 sign language learning app. the frontend tracks your hand in the browser with mediapipe and scores it against reference gestures. the backend is a fastapi api for lessons, routines, progress, profiles and analytics. the vision folder holds the shared python gesture comparator.
 
