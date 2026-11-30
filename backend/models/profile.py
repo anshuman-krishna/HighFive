@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 class Role(str, Enum):
     parent = "parent"
     child = "child"
+    learner = "learner"
     educator = "educator"
 
 

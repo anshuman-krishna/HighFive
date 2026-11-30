@@ -131,7 +131,7 @@ function SiteFooter() {
           <span>·</span>
           <span>21 landmarks</span>
           <span>·</span>
-          <span>no account</span>
+          <span>account optional</span>
         </div>
       </div>
     </footer>

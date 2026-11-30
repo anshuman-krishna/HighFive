@@ -1,6 +1,7 @@
 "use client";
 
 import { selectCurrentProfile, useAppStore } from "@/lib/store";
+import { TodayChip } from "@/modules/goals/TodayChip";
 
 export function HUD() {
   const summary = useAppStore((s) => s.summary);
@@ -14,6 +15,7 @@ export function HUD() {
 
   return (
     <div className="flex items-center gap-3 text-sm">
+      <TodayChip />
       <StreakChip streak={streak} />
       <div className="hidden flex-col gap-1 md:flex">
         <div className="flex items-baseline justify-between gap-4 text-xs text-ink-faint">

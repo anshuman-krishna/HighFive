@@ -154,7 +154,7 @@ export type AnalyticsSnapshot = {
   weakest_gesture_id: string | null;
 };
 
-export type ProfileRole = "parent" | "child" | "educator";
+export type ProfileRole = "parent" | "child" | "learner" | "educator";
 export type ProfileAgeGroup = "early" | "middle" | "teen" | "adult";
 export type ProfileAvatarKey = "peach" | "mint" | "lilac" | "brand";
 
