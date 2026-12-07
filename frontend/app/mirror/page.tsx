@@ -1,240 +1,142 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { HandModePicker } from "@/components/HandModePicker";
+import { PageIntro } from "@/components/PageIntro";
+import { useHandMode } from "@/lib/hand-mode";
+import { useAppStore } from "@/lib/store";
+import { CameraMessage } from "@/modules/camera/CameraMessage";
+import { useCamera } from "@/modules/camera/useCamera";
 import { AccuracyBadge } from "@/modules/mirror/AccuracyBadge";
 import { CoachHint } from "@/modules/mirror/CoachHint";
-import { SkeletonOverlay } from "@/modules/mirror/SkeletonOverlay";
-import { GESTURE_LIST, type GestureId } from "@/modules/mirror/gestures";
+import { SignPicker } from "@/modules/mirror/SignPicker";
+import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
+import { isTwoHand, signHint, signTitle, type SignId } from "@/modules/mirror/signs";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
 
-type CameraState =
-  | "idle"
-  | "requesting"
-  | "live"
-  | "denied"
-  | "unsupported"
-  | "disconnected";
-
 export default function MirrorPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [gestureId, setGestureId] = useState<GestureId>("hello");
+  const camera = useCamera();
+  const [signId, setSignId] = useState<SignId>("hello");
+  const handMode = useHandMode((s) => s.mode);
+  const setMascotMood = useAppStore((s) => s.setMascotMood);
 
   const tracker = useHandTracker({
-    videoRef,
-    gestureId,
-    enabled: cameraState === "live",
+    videoRef: camera.videoRef,
+    gestureId: signId,
+    handMode,
+    enabled: camera.live,
   });
 
+  // the buddy claps once each time the shape lands, not on every frame
+  const band = tracker.frame.result?.band ?? null;
+  const lastBandRef = useRef<string | null>(null);
   useEffect(() => {
-    return () => stopStream();
-  }, []);
+    if (band === "correct" && lastBandRef.current !== "correct") setMascotMood("happy");
+    lastBandRef.current = band;
+  }, [band, setMascotMood]);
 
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
-  }, []);
-
-  const startCamera = useCallback(async () => {
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setCameraState("unsupported");
-      setCameraError("this browser does not support camera access.");
-      return;
-    }
-    setCameraState("requesting");
-    setCameraError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      stream.getTracks().forEach((track) => {
-        track.addEventListener(
-          "ended",
-          () => {
-            if (streamRef.current === stream) {
-              streamRef.current = null;
-              setCameraState("disconnected");
-              setCameraError("the camera disconnected. plug it back in or reload.");
-            }
-          },
-          { once: true },
-        );
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraState("live");
-    } catch (err) {
-      setCameraState("denied");
-      setCameraError(err instanceof Error ? err.message : "camera access was denied.");
-    }
-  }, []);
-
-  const handleStop = useCallback(() => {
-    stopStream();
-    setCameraState("idle");
-  }, [stopStream]);
-
-  const activeGesture = GESTURE_LIST.find((g) => g.id === gestureId) ?? GESTURE_LIST[0];
+  const twoHands = isTwoHand(signId);
   const hasHand = tracker.frame.landmarks != null;
+  const pickerNote =
+    twoHands && handMode === "both"
+      ? "this sign uses both hands. show both, and either one can lead."
+      : twoHands
+        ? `practising the moving hand of a two-hand sign with your ${handMode} hand.`
+        : null;
 
   return (
     <div className="container-page flex flex-col gap-8 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">mirror mode</p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">sign, see, adjust</h1>
-        <p className="max-w-2xl text-ink-soft">
-          your camera stays on-device. we track 21 hand landmarks, compare to the target sign, and
-          colour the skeleton so you can see where to tweak.
-        </p>
-      </header>
+      <PageIntro
+        eyebrow="practice"
+        title="sign, see, adjust"
+        body="pick any sign and hold it up to the camera. your hand turns green when the shape is right, and the coach points out the finger to fix."
+      />
 
-      <GesturePicker active={gestureId} onChange={setGestureId} />
-
-      <div className="relative overflow-hidden rounded-3xl border border-ink/5 bg-ink shadow-soft">
-        <div className="relative aspect-video w-full">
-          <video
-            ref={videoRef}
-            playsInline
-            muted
-            className={`h-full w-full -scale-x-100 object-cover transition-opacity ${
-              cameraState === "live" ? "opacity-100" : "opacity-0"
-            }`}
-          />
-          {cameraState === "live" && (
-            <SkeletonOverlay
-              landmarks={tracker.frame.landmarks}
-              incorrectPoints={tracker.frame.result?.incorrectPoints ?? []}
-              band={tracker.frame.result?.band ?? null}
-            />
-          )}
-          {cameraState !== "live" && (
-            <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ink via-ink to-brand-700 text-white">
-              <CameraMessage state={cameraState} error={cameraError} />
-            </div>
-          )}
-
-          {cameraState === "live" && (
-            <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-              <AccuracyBadge
-                result={tracker.frame.result}
-                tracking={tracker.status === "ready" && hasHand}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="flex flex-col gap-4">
+          <div className="relative overflow-hidden rounded-3xl border border-ink/5 bg-ink shadow-lifted">
+            <div className="relative aspect-video w-full">
+              <video
+                ref={camera.videoRef}
+                playsInline
+                muted
+                className={`h-full w-full -scale-x-100 object-cover transition-opacity ${
+                  camera.live ? "opacity-100" : "opacity-0"
+                }`}
               />
-              {tracker.status === "loading" && (
-                <span className="rounded-full bg-black/40 px-3 py-1 text-xs text-white">
-                  loading model…
-                </span>
+              {camera.live && (
+                <SkeletonOverlay
+                  hands={toOverlayHands(tracker.frame.hands)}
+                  ignored={tracker.frame.ignored}
+                />
               )}
-              {tracker.status === "error" && (
-                <span className="rounded-full bg-[#ff8fa3]/90 px-3 py-1 text-xs text-ink">
-                  tracker error
-                </span>
+              {!camera.live && (
+                <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ink via-ink to-brand-700 text-white">
+                  <CameraMessage state={camera.state} error={camera.error} />
+                </div>
               )}
+
+              {camera.live && (
+                <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
+                  <AccuracyBadge
+                    result={tracker.frame.result}
+                    tracking={tracker.status === "ready" && hasHand}
+                  />
+                  {tracker.status === "loading" && (
+                    <span className="rounded-full bg-black/40 px-3 py-1 text-xs text-white">
+                      warming up the hand tracker…
+                    </span>
+                  )}
+                  {tracker.status === "error" && (
+                    <span className="rounded-full bg-[#ff8fa3]/90 px-3 py-1 text-xs text-ink">
+                      the hand tracker didn&apos;t load, refresh to retry
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <p className="absolute bottom-3 right-4 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white/90 backdrop-blur">
+                <span className="text-white/60">trying</span>
+                <span className="font-semibold">{signTitle(signId)}</span>
+                {twoHands && <span className="rounded-full bg-white/15 px-1.5">two hands</span>}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink/10 bg-white/90 p-4 shadow-soft backdrop-blur">
+            <HandModePicker note={pickerNote} />
+            {camera.live ? (
+              <Button onClick={camera.stop} variant="ghost">
+                stop camera
+              </Button>
+            ) : (
+              <Button onClick={camera.start} disabled={camera.state === "requesting"} data-tour="camera-start">
+                {camera.state === "requesting" ? "opening…" : "turn on camera"}
+              </Button>
+            )}
+          </div>
+
+          {camera.live ? (
+            <CoachHint
+              result={tracker.frame.result}
+              hasHand={hasHand}
+              gestureHint={signHint(signId)}
+              note={tracker.frame.note}
+              mode={handMode}
+            />
+          ) : (
+            <div className="rounded-3xl border border-ink/5 bg-white/80 p-5 text-sm text-ink-soft shadow-soft">
+              <p className="font-display text-base font-semibold text-ink">how to sign {signTitle(signId)}</p>
+              <p className="mt-1">{signHint(signId)}</p>
             </div>
           )}
+        </div>
 
-          <p className="absolute bottom-3 right-4 rounded-full bg-black/35 px-3 py-1 text-xs text-white/80">
-            target · {activeGesture.title}
-          </p>
+        <div className="lg:sticky lg:top-24">
+          <SignPicker active={signId} onChange={setSignId} />
         </div>
       </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        {cameraState !== "live" ? (
-          <Button onClick={startCamera} size="lg" disabled={cameraState === "requesting"}>
-            {cameraState === "requesting" ? "requesting…" : "turn on camera"}
-          </Button>
-        ) : (
-          <Button onClick={handleStop} variant="ghost" size="lg">
-            stop camera
-          </Button>
-        )}
-        <p className="text-sm text-ink-faint">video never leaves your browser.</p>
-      </div>
-
-      {cameraState === "live" && (
-        <CoachHint
-          result={tracker.frame.result}
-          hasHand={hasHand}
-          gestureHint={activeGesture.hint}
-        />
-      )}
-    </div>
-  );
-}
-
-function GesturePicker({
-  active,
-  onChange,
-}: {
-  active: GestureId;
-  onChange: (id: GestureId) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {GESTURE_LIST.map((g) => {
-        const selected = g.id === active;
-        return (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => onChange(g.id)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-              selected
-                ? "bg-brand-500 text-white"
-                : "bg-surface-muted text-ink-soft hover:bg-ink/5"
-            }`}
-          >
-            {g.title}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function CameraMessage({ state, error }: { state: CameraState; error: string | null }) {
-  if (state === "denied") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera permission was blocked.</p>
-        <p className="mt-2 text-sm text-white/70">{error}</p>
-      </div>
-    );
-  }
-  if (state === "unsupported") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera not supported here.</p>
-        <p className="mt-2 text-sm text-white/70">{error}</p>
-      </div>
-    );
-  }
-  if (state === "disconnected") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera dropped out.</p>
-        <p className="mt-2 text-sm text-white/70">
-          {error ?? "we lost the camera signal. tap turn on camera to reconnect."}
-        </p>
-      </div>
-    );
-  }
-  if (state === "requesting") {
-    return <p className="font-display text-lg">asking your browser for camera access…</p>;
-  }
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10 font-mono text-sm font-bold">cam</div>
-      <p className="font-display text-lg">camera is off</p>
-      <p className="text-sm text-white/70">tap the button below to begin.</p>
     </div>
   );
 }

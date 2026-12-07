@@ -2,6 +2,8 @@ import { devlog } from "@/lib/devlog";
 import { cacheRead, cacheWrite, queueAppend, queueRead, queueRemove, queueTouch } from "./cache";
 import { HttpFailure, httpJson } from "./http";
 
+const READ_ONLY = process.env.NEXT_PUBLIC_READ_ONLY !== "0";
+
 export type Lesson = {
   id: string;
   title: string;
@@ -265,6 +267,213 @@ const fallbackLessons: Lesson[] = [
   { id: "alphabet-x", title: "letter x", description: "fist with the index out and bent at the middle knuckle, a small hook.", difficulty: "growing", tags: ["alphabet", "fingerspelling"], gesture_ids: ["letter_x"], scenario_tag: "alphabet" },
   { id: "alphabet-y", title: "letter y", description: "extend thumb and pinky; the middle three fingers fold to the palm.", difficulty: "starter", tags: ["alphabet", "fingerspelling"], gesture_ids: ["letter_y"], scenario_tag: "alphabet" },
   { id: "alphabet-z", title: "letter z", description: "point with the index and trace a clean z, three quick strokes.", difficulty: "growing", tags: ["alphabet", "fingerspelling"], gesture_ids: ["letter_z"], scenario_tag: "alphabet" },
+  {
+    id: "two-hand-book",
+    title: "book with two hands",
+    description: "press your palms together, then open them like the covers of a book.",
+    difficulty: "growing",
+    tags: ["two hands", "school", "things"],
+    gesture_ids: ["both_book"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-more",
+    title: "more with two hands",
+    description: "pinch the fingertips of each hand and tap them together twice.",
+    difficulty: "starter",
+    tags: ["two hands", "mealtime", "needs"],
+    gesture_ids: ["both_more"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-school",
+    title: "school with two hands",
+    description: "flat hand claps down twice onto your other open palm.",
+    difficulty: "starter",
+    tags: ["two hands", "school"],
+    gesture_ids: ["both_school"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-help",
+    title: "help with two hands",
+    description: "rest a thumbs-up fist on your open palm and lift both together.",
+    difficulty: "starter",
+    tags: ["two hands", "needs", "safety"],
+    gesture_ids: ["both_help"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-friend",
+    title: "friend with two hands",
+    description: "hook your index fingers together, then swap which one is on top.",
+    difficulty: "growing",
+    tags: ["two hands", "people"],
+    gesture_ids: ["both_friend"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-play",
+    title: "play with two hands",
+    description: "both hands in a 'y', thumbs and pinkies out, twist them gently.",
+    difficulty: "starter",
+    tags: ["two hands", "fun"],
+    gesture_ids: ["both_play"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-finished",
+    title: "all done with two hands",
+    description: "both open hands, fingers spread, flip outward at the same time.",
+    difficulty: "starter",
+    tags: ["two hands", "mealtime", "daily"],
+    gesture_ids: ["both_finished"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-love",
+    title: "love with two hands",
+    description: "cross both fists over your heart and hold them close.",
+    difficulty: "starter",
+    tags: ["two hands", "feelings", "family"],
+    gesture_ids: ["both_love"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-big",
+    title: "big with two hands",
+    description: "two 'l' hands start close together and pull apart.",
+    difficulty: "starter",
+    tags: ["two hands", "describing"],
+    gesture_ids: ["both_big"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-open",
+    title: "open with two hands",
+    description: "flat hands side by side, then swing apart like double doors.",
+    difficulty: "starter",
+    tags: ["two hands", "daily"],
+    gesture_ids: ["both_open"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-name",
+    title: "name with two hands",
+    description: "two-finger 'h' hands cross and tap each other twice.",
+    difficulty: "growing",
+    tags: ["two hands", "conversation"],
+    gesture_ids: ["both_name"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-family",
+    title: "family with two hands",
+    description: "two 'f' hands circle outward and meet again at the pinkies.",
+    difficulty: "fluent",
+    tags: ["two hands", "family"],
+    gesture_ids: ["both_family"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-want",
+    title: "want with two hands",
+    description: "both claw hands, palms up, pull in toward your body.",
+    difficulty: "growing",
+    tags: ["two hands", "needs"],
+    gesture_ids: ["both_want"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-scared",
+    title: "scared with two hands",
+    description: "both fists spring open in front of your chest, fingers wide.",
+    difficulty: "growing",
+    tags: ["two hands", "feelings"],
+    gesture_ids: ["both_scared"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-rain",
+    title: "rain with two hands",
+    description: "curved hands drop down together with little fluttering taps.",
+    difficulty: "growing",
+    tags: ["two hands", "weather"],
+    gesture_ids: ["both_rain"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-cold",
+    title: "cold with two hands",
+    description: "both fists up near your shoulders, give them a shiver.",
+    difficulty: "starter",
+    tags: ["two hands", "weather"],
+    gesture_ids: ["both_cold"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-car",
+    title: "car with two hands",
+    description: "two fists grip an invisible wheel and steer side to side.",
+    difficulty: "starter",
+    tags: ["two hands", "getting around"],
+    gesture_ids: ["both_car"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-again",
+    title: "again with two hands",
+    description: "curved hand flips over and lands in your flat palm.",
+    difficulty: "growing",
+    tags: ["two hands", "school"],
+    gesture_ids: ["both_again"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-doctor",
+    title: "doctor with two hands",
+    description: "'d' hand taps the inside of your other wrist, like checking a pulse.",
+    difficulty: "fluent",
+    tags: ["two hands", "people", "safety"],
+    gesture_ids: ["both_doctor"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-night",
+    title: "night with two hands",
+    description: "curved hand dips down over the back of your flat arm, a setting sun.",
+    difficulty: "fluent",
+    tags: ["two hands", "time"],
+    gesture_ids: ["both_night"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-baby",
+    title: "baby with two hands",
+    description: "arms cradled one over the other, rock them side to side.",
+    difficulty: "starter",
+    tags: ["two hands", "family"],
+    gesture_ids: ["both_baby"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-ball",
+    title: "ball with two hands",
+    description: "curve the fingers of both hands and touch the tips around a ball.",
+    difficulty: "starter",
+    tags: ["two hands", "fun"],
+    gesture_ids: ["both_ball"],
+    scenario_tag: "two hands",
+  },
+  {
+    id: "two-hand-now",
+    title: "now with two hands",
+    description: "both bent hands drop down together, once, right here.",
+    difficulty: "growing",
+    tags: ["two hands", "time"],
+    gesture_ids: ["both_now"],
+    scenario_tag: "two hands",
+  },
 ];
 
 // keep in sync with backend/services/routine_service.py so the app works offline
@@ -767,6 +976,105 @@ const fallbackRoutines: Routine[] = [
       { gesture_id: "letter_n", prompt: "3/3 · sign 'n'", hint: "fold index and middle over the thumb." },
     ],
   },
+  {
+    id: "book-club",
+    name: "book club",
+    description: "pick a book, ask for more, then wrap it up. three two-hand signs in a row.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_book", prompt: "1/3 · sign 'book'", hint: "press your palms together, then open them like the covers of a book." },
+      { gesture_id: "both_more", prompt: "2/3 · sign 'more'", hint: "pinch the fingertips of each hand and tap them together twice." },
+      { gesture_id: "both_finished", prompt: "3/3 · sign 'all done'", hint: "both open hands, fingers spread, flip outward at the same time." },
+    ],
+  },
+  {
+    id: "playground-pals",
+    name: "playground pals",
+    description: "make a friend and invite them to play ball.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_friend", prompt: "1/3 · sign 'friend'", hint: "hook your index fingers together, then swap which one is on top." },
+      { gesture_id: "both_play", prompt: "2/3 · sign 'play'", hint: "both hands in a 'y', thumbs and pinkies out, twist them gently." },
+      { gesture_id: "both_ball", prompt: "3/3 · sign 'ball'", hint: "curve the fingers of both hands and touch the tips around a ball." },
+    ],
+  },
+  {
+    id: "rainy-day",
+    name: "rainy day",
+    description: "it's raining and chilly, so stay in for now.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_rain", prompt: "1/3 · sign 'rain'", hint: "curved hands drop down together with little fluttering taps." },
+      { gesture_id: "both_cold", prompt: "2/3 · sign 'cold'", hint: "both fists up near your shoulders, give them a shiver." },
+      { gesture_id: "both_now", prompt: "3/3 · sign 'now'", hint: "both bent hands drop down together, once, right here." },
+    ],
+  },
+  {
+    id: "family-hug",
+    name: "family hug",
+    description: "tell your family how much they mean to you.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_family", prompt: "1/3 · sign 'family'", hint: "two 'f' hands circle outward and meet again at the pinkies." },
+      { gesture_id: "both_love", prompt: "2/3 · sign 'love'", hint: "cross both fists over your heart and hold them close." },
+      { gesture_id: "both_baby", prompt: "3/3 · sign 'baby'", hint: "arms cradled one over the other, rock them side to side." },
+    ],
+  },
+  {
+    id: "first-day",
+    name: "first day at school",
+    description: "say your name and ask for help when you need it.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_school", prompt: "1/3 · sign 'school'", hint: "flat hand claps down twice onto your other open palm." },
+      { gesture_id: "both_name", prompt: "2/3 · sign 'name'", hint: "two-finger 'h' hands cross and tap each other twice." },
+      { gesture_id: "both_help", prompt: "3/3 · sign 'help'", hint: "rest a thumbs-up fist on your open palm and lift both together." },
+    ],
+  },
+  {
+    id: "check-up",
+    name: "check-up time",
+    description: "a visit to the doctor, then all done.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_doctor", prompt: "1/3 · sign 'doctor'", hint: "'d' hand taps the inside of your other wrist, like checking a pulse." },
+      { gesture_id: "both_help", prompt: "2/3 · sign 'help'", hint: "rest a thumbs-up fist on your open palm and lift both together." },
+      { gesture_id: "both_finished", prompt: "3/3 · sign 'all done'", hint: "both open hands, fingers spread, flip outward at the same time." },
+    ],
+  },
+  {
+    id: "road-trip",
+    name: "road trip",
+    description: "hop in the car, open the window, see something big.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_car", prompt: "1/3 · sign 'car'", hint: "two fists grip an invisible wheel and steer side to side." },
+      { gesture_id: "both_open", prompt: "2/3 · sign 'open'", hint: "flat hands side by side, then swing apart like double doors." },
+      { gesture_id: "both_big", prompt: "3/3 · sign 'big'", hint: "two 'l' hands start close together and pull apart." },
+    ],
+  },
+  {
+    id: "bedtime-story",
+    name: "bedtime story",
+    description: "night falls, grab a book, read it again.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_night", prompt: "1/3 · sign 'night'", hint: "curved hand dips down over the back of your flat arm, a setting sun." },
+      { gesture_id: "both_book", prompt: "2/3 · sign 'book'", hint: "press your palms together, then open them like the covers of a book." },
+      { gesture_id: "both_again", prompt: "3/3 · sign 'again'", hint: "curved hand flips over and lands in your flat palm." },
+    ],
+  },
+  {
+    id: "big-feelings-two-hands",
+    name: "big feelings, both hands",
+    description: "name a scary moment, say what you want, end with love.",
+    scenario_tag: "two hands",
+    steps: [
+      { gesture_id: "both_scared", prompt: "1/3 · sign 'scared'", hint: "both fists spring open in front of your chest, fingers wide." },
+      { gesture_id: "both_want", prompt: "2/3 · sign 'want'", hint: "both claw hands, palms up, pull in toward your body." },
+      { gesture_id: "both_love", prompt: "3/3 · sign 'love'", hint: "cross both fists over your heart and hold them close." },
+    ],
+  },
 ];
 
 export const fallbackProfiles: Profile[] = [
@@ -970,6 +1278,8 @@ function buildProgressBody(payload: ProgressPayload) {
 export async function postProgress(
   payload: ProgressPayload,
 ): Promise<ProgressPostResult | null> {
+  // nothing is stored server-side during the rebuild; callers score locally
+  if (READ_ONLY) return null;
   const body = buildProgressBody(payload);
   try {
     return await httpJson<ProgressPostResult>(`${API_URL}/progress`, {
@@ -1000,7 +1310,7 @@ function _flushBackoffMs(failures: number): number {
 }
 
 export async function flushQueuedProgress(): Promise<number> {
-  if (_flushInFlight) return 0;
+  if (_flushInFlight || READ_ONLY) return 0;
   if (Date.now() < _flushNotBefore) return 0;
   _flushInFlight = true;
   try {
@@ -1154,6 +1464,7 @@ export type StudyStats = {
 export async function recordStudySession(
   payload: StudySessionPayload,
 ): Promise<StudyStats | null> {
+  if (READ_ONLY) return null;
   try {
     const data = await httpJson<{ stats: StudyStats }>(`${API_URL}/study/sessions`, {
       method: "POST",

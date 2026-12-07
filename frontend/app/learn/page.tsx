@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { PageIntro } from "@/components/PageIntro";
 import { useAppStore, useStepMachineState } from "@/lib/store";
 import { CompletionScreen } from "@/modules/learning/CompletionScreen";
 import { ProgressRibbon } from "@/modules/learning/ProgressRibbon";
@@ -51,6 +52,7 @@ export default function LearnPage() {
     (attempts: number, avgAccuracy: number, perStep: StepScore[]) => {
       if (!selected) return;
       completeRoutine(selected.id);
+      useAppStore.getState().setMascotMood("celebrating");
       setCompletion({ attempts, avgAccuracy, perStep });
     },
     [selected, completeRoutine],
@@ -83,7 +85,7 @@ export default function LearnPage() {
     return (
       <div className="container-page py-12">
         <div className="rounded-3xl border border-ink/5 bg-white p-8 shadow-soft">
-          <p className="text-ink-soft">couldn&apos;t load routines.</p>
+          <p className="text-ink-soft">we couldn&apos;t load the lessons just now.</p>
           <Button onClick={() => refetch()} className="mt-4">
             try again
           </Button>
@@ -94,26 +96,24 @@ export default function LearnPage() {
 
   return (
     <div className="container-page flex flex-col gap-8 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">scenarios</p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">
-          {selected ? selected.name : "pick a scenario to practise"}
-        </h1>
-        <p className="max-w-2xl text-ink-soft">
-          {selected
+      <PageIntro
+        eyebrow={selected ? "lesson" : "lessons"}
+        title={selected ? selected.name : "pick a lesson to start"}
+        body={
+          selected
             ? selected.description
-            : "each routine is a tiny conversation. sign each step, we'll guide you if you get stuck."}
-        </p>
-      </header>
+            : "each lesson is a tiny conversation. sign one step at a time, and if you get stuck the demo slows down to help."
+        }
+      />
 
       <DailyGoalStrip />
 
       {!selected && (
         <>
-          <div className="flex justify-end">
-            <Link href="/create-routine">
-              <Button size="sm">+ create routine</Button>
-            </Link>
+          <div className="-mt-2 flex justify-end">
+            <Button as={Link} href="/create-routine" size="sm" variant="ghost">
+              + make your own lesson
+            </Button>
           </div>
           <RoutinePicker
             routines={data}

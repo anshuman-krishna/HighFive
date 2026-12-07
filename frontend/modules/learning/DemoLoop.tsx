@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GESTURES, type GestureId } from "@/modules/mirror/gestures";
-import { HAND_CONNECTIONS } from "@/modules/mirror/landmarks";
+import { HAND_CONNECTIONS, type Landmark } from "@/modules/mirror/landmarks";
+import { baseReferenceFor, referenceFor } from "@/modules/mirror/signs";
 
 type Props = {
-  gestureId: GestureId;
+  gestureId: string;
   title: string;
   cadenceMs: number;
 };
@@ -45,38 +45,48 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
     }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const reference = GESTURES[gestureId];
-    const anchor = { x: 0.5, y: 0.72 };
-    const span = 0.22 * canvas.height;
+    const lead = referenceFor(gestureId);
+    const base = baseReferenceFor(gestureId);
+    const span = (base ? 0.18 : 0.22) * canvas.height;
 
-    const project = (i: number) => {
-      const target = reference[i];
-      const lerp = (v: number) => v * phase;
-      const localX = lerp(target.x) * (span / canvas.width);
-      const localY = lerp(target.y) * (span / canvas.width);
-      return {
-        x: (1 - (anchor.x + localX)) * canvas.width,
-        y: (anchor.y + localY) * canvas.height,
+    // two-hand signs: the lead hand on the right of the picture, its partner
+    // mirrored on the left, the way you'd see a teacher facing you
+    const drawHand = (reference: readonly Landmark[], anchorX: number, mirror: boolean, alpha: number) => {
+      const anchor = { x: anchorX, y: 0.74 };
+      const project = (i: number) => {
+        const target = reference[i];
+        const localX = target.x * phase * (span / canvas.width) * (mirror ? -1 : 1);
+        const localY = target.y * phase * (span / canvas.width);
+        return {
+          x: (1 - (anchor.x + localX)) * canvas.width,
+          y: (anchor.y + localY) * canvas.height,
+        };
       };
+      ctx.strokeStyle = `rgba(255,255,255,${0.92 * alpha})`;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        const pa = project(a);
+        const pb = project(b);
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+      }
+      ctx.stroke();
+      for (let i = 0; i < reference.length; i += 1) {
+        const { x, y } = project(i);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${0.95 * alpha})`;
+        ctx.fill();
+      }
     };
 
-    ctx.strokeStyle = "rgba(255,255,255,0.92)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (const [a, b] of HAND_CONNECTIONS) {
-      const pa = project(a);
-      const pb = project(b);
-      ctx.moveTo(pa.x, pa.y);
-      ctx.lineTo(pb.x, pb.y);
-    }
-    ctx.stroke();
-
-    for (let i = 0; i < reference.length; i += 1) {
-      const { x, y } = project(i);
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.fill();
+    if (base) {
+      drawHand(lead, 0.36, false, 1);
+      drawHand(base, 0.64, true, 0.75);
+    } else {
+      drawHand(lead, 0.5, false, 1);
     }
   }, [phase, gestureId]);
 
@@ -86,6 +96,7 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
       <div className="absolute left-3 top-3 rounded-full bg-black/25 px-3 py-1 text-xs text-white">
         watch · {title}
       </div>
+      <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-accent-lilac/30 blur-2xl" aria-hidden />
     </div>
   );
 }

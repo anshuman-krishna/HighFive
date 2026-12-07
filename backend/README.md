@@ -75,8 +75,26 @@ all optional in dev. see `.env.example` for the full list.
 
 - `HIGHFIVE_ENV` environment label (dev, staging, prod)
 - `HIGHFIVE_CORS_ORIGINS` comma-separated allowed origins
+- `HIGHFIVE_READ_ONLY` on by default. reads, `/auth/login`, `/auth/logout`
+  and `/cv/evaluate` work; other writes get a 503 with `code: read_only`
+  and every response carries `x-highfive-mode: read-only`
 - `HIGHFIVE_RATE_LIMIT` token bucket for the open POST endpoints, format
-  `<requests>/<window-seconds>` per client ip; unset means disabled
+  `<requests>/<window-seconds>` per client ip; `240/60` in prod, off elsewhere
+- `HIGHFIVE_AUTH_RATE_LIMIT` sign-in and sign-up attempts per ip, default
+  `10/60`; `off` disables it
+- `HIGHFIVE_TRUST_PROXY` read the client ip from `x-forwarded-for`
+- `HIGHFIVE_MAX_BODY_BYTES` request body cap, default 64 KiB
+
+every response gets nosniff, frame-deny, no-referrer and a `default-src
+'none'` content security policy, plus hsts in prod. the api docs are
+switched off in prod.
+
+## demo data
+
+profiles, progress, plans and study sessions are seeded from
+`services/demo_data.py` at startup. the history is generated from fixed
+seeds and anchored to today, so streaks and "this week" charts always look
+current. in read-only mode it is regenerated when the date changes.
 
 ## structure
 

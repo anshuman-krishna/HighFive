@@ -50,9 +50,9 @@ def test_core_lessons_present(svc):
 
 def test_every_lesson_binds_to_a_registered_gesture(svc):
     from core import vision_path  # noqa: F401
-    from vision import GESTURES
+    from vision import SIGN_IDS
 
-    known = set(GESTURES.keys())
+    known = set(SIGN_IDS)
     for lesson in svc.list_lessons():
         for gid in lesson.gesture_ids:
             assert gid in known, f"lesson {lesson.id} references unknown gesture {gid}"

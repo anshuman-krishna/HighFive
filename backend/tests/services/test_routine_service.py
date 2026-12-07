@@ -116,9 +116,9 @@ def test_seed_routine_cannot_be_deleted():
 
 def test_every_seed_routine_binds_to_registered_gestures():
     from core import vision_path  # noqa: F401
-    from vision import GESTURES
+    from vision import SIGN_IDS
 
-    known = set(GESTURES.keys())
+    known = set(SIGN_IDS)
     svc = RoutineService()
     routines = svc.list_routines()
     assert len(routines) > 0

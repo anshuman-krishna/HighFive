@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GestureId } from "@/modules/mirror/gestures";
+import { signTitle, type SignId } from "@/modules/mirror/signs";
 
 const SPEECH_RATE = 0.95;
 const PREF_KEY = "highfive:voice:v1";
@@ -26,11 +26,11 @@ function writePref(on: boolean): void {
   }
 }
 
-function wordFor(gestureId: GestureId): string {
-  return gestureId.replace(/_/g, " ");
+function wordFor(gestureId: SignId): string {
+  return signTitle(gestureId);
 }
 
-export function useSpeech(phrase: readonly GestureId[]) {
+export function useSpeech(phrase: readonly SignId[]) {
   const [supported, setSupported] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const prevLengthRef = useRef(phrase.length);

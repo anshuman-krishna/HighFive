@@ -1,19 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/Button";
+import { HandModePicker } from "@/components/HandModePicker";
+import { useHandMode } from "@/lib/hand-mode";
+import { useCamera } from "@/modules/camera/useCamera";
 import { useSimonSays } from "@/modules/games/useSimonSays";
 import { DEMO_LOOP_MS } from "@/modules/learning/adaptive";
 import { DemoLoop } from "@/modules/learning/DemoLoop";
-import { SkeletonOverlay } from "@/modules/mirror/SkeletonOverlay";
+import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
 
-type CameraState = "idle" | "requesting" | "live" | "denied" | "disconnected";
-
 export default function PlayPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
+  const camera = useCamera();
+  const { videoRef } = camera;
+  const cameraState = camera.state;
+  const handMode = useHandMode((s) => s.mode);
 
   const game = useSimonSays();
   const { feed } = game;
@@ -21,52 +23,13 @@ export default function PlayPage() {
   const tracker = useHandTracker({
     videoRef,
     gestureId: game.target?.id ?? "hello",
+    handMode,
     enabled: cameraState === "live" && game.phase === "sign",
   });
 
   useEffect(() => {
     feed(tracker.frame.result);
   }, [tracker.frame, feed]);
-
-  const startCamera = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    setCameraState("requesting");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      stream.getTracks().forEach((track) => {
-        track.addEventListener(
-          "ended",
-          () => {
-            if (streamRef.current === stream) {
-              streamRef.current = null;
-              setCameraState("disconnected");
-            }
-          },
-          { once: true },
-        );
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraState("live");
-    } catch {
-      setCameraState("denied");
-    }
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    return () => {
-      streamRef.current?.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-      if (video) video.srcObject = null;
-    };
-  }, []);
 
   const target = game.target;
   const fraction = game.windowMs > 0 ? game.remainingMs / game.windowMs : 0;
@@ -84,39 +47,26 @@ export default function PlayPage() {
         />
 
         {cameraState === "live" && game.phase === "sign" && (
-          <SkeletonOverlay
-            landmarks={tracker.frame.landmarks}
-            incorrectPoints={tracker.frame.result?.incorrectPoints ?? []}
-            band={tracker.frame.result?.band ?? null}
-          />
+          <SkeletonOverlay hands={toOverlayHands(tracker.frame.hands)} ignored={tracker.frame.ignored} />
         )}
 
         <div className="relative z-10 flex h-full flex-col items-center justify-center gap-6 px-6">
           {cameraState !== "live" && (
             <div className="flex flex-col items-center gap-4">
-              <div className="grid h-14 w-14 place-items-center rounded-xl bg-white/10 font-display text-xl font-bold">
-                H
-              </div>
               <h1 className="font-display text-3xl font-bold">simon says</h1>
               <p className="max-w-md text-center text-white/60">
                 watch a sign, then repeat it before the timer runs out. rounds get
                 faster, three misses ends the run.
               </p>
+              <HandModePicker tone="dark" className="items-center text-center" />
               <Button
-                onClick={startCamera}
+                onClick={camera.start}
                 size="lg"
                 disabled={cameraState === "requesting"}
               >
-                {cameraState === "requesting" ? "requesting…" : "start camera"}
+                {cameraState === "requesting" ? "opening camera…" : "start camera"}
               </Button>
-              {cameraState === "denied" && (
-                <p className="text-sm text-red-400">camera access was denied.</p>
-              )}
-              {cameraState === "disconnected" && (
-                <p className="text-sm text-accent-peach">
-                  camera dropped out, tap start to reconnect.
-                </p>
-              )}
+              {camera.error && <p className="max-w-sm text-center text-sm text-accent-peach">{camera.error}</p>}
             </div>
           )}
 

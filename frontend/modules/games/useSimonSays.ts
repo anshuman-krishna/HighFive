@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAppStore } from "@/lib/store";
 import { SUCCESS_ACCURACY_FLOOR } from "@/modules/learning/adaptive";
 import type { CompareResult } from "@/modules/mirror/comparator";
 import { GESTURE_LIST } from "@/modules/mirror/gestures";
@@ -122,6 +123,7 @@ export function useSimonSays() {
       return;
     }
     moveTo("missed");
+    useAppStore.getState().setMascotMood("encouraging");
     timeoutRef.current = setTimeout(beginRound, INTERLUDE_MS);
   }
 
@@ -135,11 +137,13 @@ export function useSimonSays() {
     setLastGain(gain);
     windowRef.current = Math.max(MIN_WINDOW_MS, windowRef.current - WINDOW_STEP_MS);
     moveTo("cleared");
+    useAppStore.getState().setMascotMood(scoreRef.current >= ROUND_POINTS * 5 ? "excited" : "happy");
     timeoutRef.current = setTimeout(beginRound, INTERLUDE_MS);
   }
 
   function endGame() {
     moveTo("over");
+    useAppStore.getState().setMascotMood(scoreRef.current > 0 ? "celebrating" : "encouraging");
     setBest((prev) => {
       if (scoreRef.current <= prev) return prev;
       writeBest(scoreRef.current);

@@ -23,8 +23,15 @@ class _ProfileStudy:
 
 
 class StudyService:
-    def __init__(self) -> None:
+    def __init__(self, *, seed_demo: bool = False) -> None:
         self._state: dict[str, _ProfileStudy] = {}
+        if seed_demo:
+            from services.demo_data import seed_study
+
+            seed_study(self)
+
+    def reset(self) -> None:
+        self._state.clear()
 
     def record_session(
         self,
@@ -64,4 +71,4 @@ class StudyService:
         )
 
 
-study_service = StudyService()
+study_service = StudyService(seed_demo=True)

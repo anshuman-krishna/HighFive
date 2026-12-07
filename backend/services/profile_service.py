@@ -21,7 +21,7 @@ class ProfileService:
             Profile(
                 id="profile-parent-1",
                 user_id=parent.id,
-                display_name="parent",
+                display_name="jordan",
                 avatar="brand",
                 age_group=AgeGroup.adult,
                 role=Role.parent,

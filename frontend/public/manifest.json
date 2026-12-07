@@ -1,7 +1,7 @@
 {
-  "name": "HighFive — learn sign language, live",
+  "name": "HighFive · learn sign language with your hands",
   "short_name": "HighFive",
-  "description": "real-time, computer-vision-powered sign language learning for families, educators, and therapists.",
+  "description": "learn sign language with your camera. HighFive watches your hands, shows you what to fix and cheers you on.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

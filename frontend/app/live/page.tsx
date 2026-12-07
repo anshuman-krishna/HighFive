@@ -1,22 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/Button";
-import { SkeletonOverlay } from "@/modules/mirror/SkeletonOverlay";
+import { HandModePicker } from "@/components/HandModePicker";
+import { useHandMode } from "@/lib/hand-mode";
+import { useCamera } from "@/modules/camera/useCamera";
+import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
+import { signTitle } from "@/modules/mirror/signs";
 import { useLiveDetector } from "@/modules/live/useLiveDetector";
 import { usePhraseBuilder } from "@/modules/live/usePhraseBuilder";
 import { useSpeech } from "@/modules/live/useSpeech";
 
-type CameraState = "idle" | "requesting" | "live" | "denied" | "disconnected";
-
 export default function LivePage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
+  const camera = useCamera();
+  const { videoRef } = camera;
+  const cameraState = camera.state;
+  const handMode = useHandMode((s) => s.mode);
 
   const detector = useLiveDetector({
     videoRef,
-    enabled: cameraState === "live",
+    enabled: camera.live,
+    handMode,
   });
 
   const builder = usePhraseBuilder();
@@ -27,55 +31,13 @@ export default function LivePage() {
     builder.feed(match?.gestureId ?? null, performance.now());
   }, [detector.frame.match, builder]);
 
-  const startCamera = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    setCameraState("requesting");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      stream.getTracks().forEach((track) => {
-        track.addEventListener(
-          "ended",
-          () => {
-            if (streamRef.current === stream) {
-              streamRef.current = null;
-              setCameraState("disconnected");
-            }
-          },
-          { once: true },
-        );
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraState("live");
-    } catch {
-      setCameraState("denied");
-    }
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    return () => {
-      streamRef.current?.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-      if (video) video.srcObject = null;
-    };
-  }, []);
-
   const match = detector.frame.match;
-  const hasHand = detector.frame.landmarks != null;
-  const phraseText = builder.phrase
-    .map((g) => g.replace(/_/g, " "))
-    .join("  ");
+  const hasHand = detector.frame.hands.length > 0;
+  const phraseText = builder.phrase.map((g) => signTitle(g)).join("  ");
 
   return (
     <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col bg-ink text-white">
-      <div className="relative flex-1">
+      <div className="relative flex flex-1 flex-col">
         <video
           ref={videoRef}
           playsInline
@@ -87,37 +49,28 @@ export default function LivePage() {
 
         {cameraState === "live" && (
           <SkeletonOverlay
-            landmarks={detector.frame.landmarks}
-            incorrectPoints={match?.result.incorrectPoints ?? []}
-            band={match?.result.band ?? null}
+            hands={toOverlayHands(detector.frame.hands).map((h) => ({ ...h, band: match ? h.band : "partial" }))}
+            ignored={detector.frame.ignored}
           />
         )}
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center gap-6 px-6">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10">
           {cameraState !== "live" && (
             <div className="flex flex-col items-center gap-4">
-              <div className="grid h-14 w-14 place-items-center rounded-xl bg-white/10 font-display text-xl font-bold">
-                H
-              </div>
               <h1 className="font-display text-3xl font-bold">live mode</h1>
               <p className="max-w-md text-center text-white/60">
-                sign freely, HighFive watches your hand and builds a sentence in real time.
+                sign freely and HighFive turns your signs into a sentence as you go. two-hand signs
+                work too.
               </p>
+              <HandModePicker tone="dark" className="items-center text-center" />
               <Button
-                onClick={startCamera}
+                onClick={camera.start}
                 size="lg"
                 disabled={cameraState === "requesting"}
               >
-                {cameraState === "requesting" ? "requesting…" : "start camera"}
+                {cameraState === "requesting" ? "opening camera…" : "start camera"}
               </Button>
-              {cameraState === "denied" && (
-                <p className="text-sm text-red-400">camera access was denied.</p>
-              )}
-              {cameraState === "disconnected" && (
-                <p className="text-sm text-accent-peach">
-                  camera dropped out, tap start to reconnect.
-                </p>
-              )}
+              {camera.error && <p className="max-w-sm text-center text-sm text-accent-peach">{camera.error}</p>}
             </div>
           )}
 
@@ -125,18 +78,20 @@ export default function LivePage() {
             <>
               <div className="flex flex-col items-center gap-2">
                 <p className="text-xs uppercase tracking-widest text-white/40">
-                  {hasHand
-                    ? match
-                      ? "detected"
-                      : "no clear match"
-                    : "show your hand"}
+                  {detector.frame.wrongHand
+                    ? `watching your ${handMode} hand only`
+                    : hasHand
+                      ? match
+                        ? "i see"
+                        : "keep going, no clear match yet"
+                      : "show your hands"}
                 </p>
                 <p className="font-display text-5xl font-bold tracking-tight md:text-7xl">
-                  {match ? match.gestureId.replace(/_/g, " ") : "-"}
+                  {match ? signTitle(match.gestureId) : "-"}
                 </p>
                 {match && (
                   <p className="text-sm text-white/50">
-                    {Math.round(match.accuracy * 100)}% confidence
+                    {Math.round(match.accuracy * 100)}% sure
                   </p>
                 )}
                 {builder.stableGesture && (
@@ -153,12 +108,17 @@ export default function LivePage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <HandModePicker tone="dark" className="items-center text-center" />
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button variant="ghost" size="sm" onClick={builder.removeLast}>
                   undo last
                 </Button>
                 <Button variant="ghost" size="sm" onClick={builder.clear}>
                   clear phrase
+                </Button>
+                <Button variant="ghost" size="sm" onClick={camera.stop}>
+                  stop camera
                 </Button>
                 {speech.supported && (
                   <Button variant="ghost" size="sm" onClick={speech.toggle}>

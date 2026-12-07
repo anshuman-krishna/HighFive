@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { GESTURES, type GestureId } from "@/modules/mirror/gestures";
 import { HAND_CONNECTIONS, type Landmark } from "@/modules/mirror/landmarks";
+import { referenceFor } from "@/modules/mirror/signs";
 
 type Props = {
-  gestureId: GestureId;
+  gestureId: string;
   userLandmarks: Landmark[] | null;
   mirrored?: boolean;
   visible: boolean;
@@ -31,7 +31,7 @@ export function GhostHand({ gestureId, userLandmarks, mirrored = true, visible }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!visible) return;
 
-    const reference = GESTURES[gestureId];
+    const reference = referenceFor(gestureId);
     let anchor = DEFAULT_ANCHOR;
     let span = DEFAULT_PALM_SPAN;
     if (userLandmarks) {

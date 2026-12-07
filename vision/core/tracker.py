@@ -27,7 +27,7 @@ class HandTracker:
     ) -> None:
         if mp is None:
             raise RuntimeError(
-                "mediapipe is not installed — install vision/requirements.txt to use HandTracker."
+                "mediapipe is not installed, install vision/requirements.txt to use HandTracker."
             )
         self._hands = mp.solutions.hands.Hands(
             static_image_mode=False,

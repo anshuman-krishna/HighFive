@@ -7,7 +7,7 @@ from db.base import make_engine, session_scope
 from db.seed import seed
 from services.lesson_service import _SEED as LESSON_SEED
 from services.routine_service import _SEED as ROUTINE_SEED
-from vision.gestures.samples import GESTURES
+from vision.gestures.samples import SIGN_IDS
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +27,7 @@ def test_content_counts_match_seed_lists(seeded_engine):
 
 
 def test_every_persisted_gesture_is_in_catalog(seeded_engine):
-    known = set(GESTURES.keys())
+    known = set(SIGN_IDS)
     with session_scope(seeded_engine) as s:
         for table in (models.RoutineStep, models.ProgressLog, models.CVResult):
             ids = {row.gesture_id for row in s.query(table).all()}

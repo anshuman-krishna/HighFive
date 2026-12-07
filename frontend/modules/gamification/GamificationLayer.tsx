@@ -3,7 +3,7 @@
 import { usePracticeClock } from "@/modules/goals/usePracticeClock";
 import { Confetti } from "./Confetti";
 import { EventToasts } from "./EventToasts";
-import { Mascot } from "./Mascot";
+import { Buddy } from "@/modules/buddy/Buddy";
 import { useGamificationBootstrap } from "./useGamificationBootstrap";
 
 export function GamificationLayer() {
@@ -13,7 +13,7 @@ export function GamificationLayer() {
     <>
       <Confetti />
       <EventToasts />
-      <Mascot />
+      <Buddy />
     </>
   );
 }

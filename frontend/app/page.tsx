@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { GestureDeck } from "@/components/GestureDeck";
-import { OnboardingHint } from "@/components/OnboardingHint";
 import { SignMarquee } from "@/components/SignMarquee";
+import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
+import { GESTURE_LIST } from "@/modules/mirror/gestures";
+import { TWO_HAND_LIST } from "@/modules/mirror/signs";
 
 export default function HomePage() {
   return (
@@ -13,7 +15,6 @@ export default function HomePage() {
       <HowItWorks />
       <Audience />
       <CallToAction />
-      <OnboardingHint />
     </div>
   );
 }
@@ -21,22 +22,15 @@ export default function HomePage() {
 function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-ink/10">
-      <div className="absolute inset-0 bg-brand-mesh opacity-80" />
-      <div className="absolute inset-0 bg-soft-dots opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]" />
+      <div className="absolute inset-0 bg-brand-mesh opacity-70" />
       <div className="noise-overlay" />
-
-      <div className="absolute -left-20 top-20 h-56 w-56 rounded-full bg-accent-lilac/40 blur-3xl animate-float" />
-      <div className="absolute right-[-8%] top-1/3 h-72 w-72 rounded-full bg-accent-mint/30 blur-3xl animate-floatAlt" />
 
       <div className="container-page relative py-24 md:py-28 lg:py-32">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-ink-soft backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-accent-mint animate-pulseRing" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-mint" />
-              </span>
-              real-time computer vision
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-3 py-1 text-xs font-semibold text-brand-700 shadow-soft backdrop-blur-sm">
+              <span aria-hidden>👋</span>
+              free, and it runs right in your browser
             </div>
 
             <h1 className="mt-5 font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.5rem]">
@@ -47,14 +41,14 @@ function Hero() {
               <span className="text-rainbow">hands</span>.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft">
-              HighFive uses your camera to track 21 hand landmarks in real time.
-              Sign a gesture, get instant feedback, build fluency. Built for
-              kids, families, and classrooms.
+              HighFive watches your hands through the camera, shows you exactly which
+              finger to move, and cheers you on when you get it. Use one hand or both.
+              Made for curious learners, families and classrooms.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Button as={Link} href="/learn" size="lg">
-                start learning
+                start a lesson
                 <Arrow />
               </Button>
               <Button as={Link} href="/live" variant="ghost" size="lg">
@@ -63,15 +57,23 @@ function Hero() {
             </div>
 
             <dl className="mt-10 flex flex-wrap gap-6 border-t border-ink/10 pt-6">
-              <StatChip label="word signs" value="45" />
-              <StatChip label="alphabet" value="a–z" />
-              <StatChip label="routines" value="40+" />
-              <StatChip label="latency" value="<1.5s" />
+              <StatChip label="everyday signs" value={String(GESTURE_LIST.length)} />
+              <StatChip label="two-hand signs" value={String(TWO_HAND_LIST.length)} />
+              <StatChip label="alphabet" value="a to z" />
+              <StatChip label="needs an account" value="no" />
             </dl>
           </div>
 
           <div className="relative flex items-center justify-center lg:justify-end">
             <GestureDeck />
+            <div className="absolute -bottom-10 -left-2 hidden sm:block lg:-left-10">
+              <div className="relative">
+                <BuddyFigure size={112} act="wave" face="happy" className="drop-shadow-[0_18px_24px_rgba(75,110,255,0.3)]" />
+                <span className="absolute -top-6 left-20 whitespace-nowrap rounded-2xl rounded-bl-md bg-white px-3 py-1.5 text-sm font-medium shadow-lifted">
+                  hi! i&apos;m hiffy
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -82,9 +84,7 @@ function Hero() {
 function StatChip({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
-        {label}
-      </dt>
+      <dt className="text-xs text-ink-faint">{label}</dt>
       <dd className="font-display text-xl font-bold tracking-tight">{value}</dd>
     </div>
   );
@@ -111,48 +111,120 @@ function Arrow() {
   );
 }
 
-const FEATURES = [
+type FeatureIcon = "mirror" | "live" | "lessons" | "alphabet" | "study" | "play";
+
+const FEATURES: {
+  icon: FeatureIcon;
+  title: string;
+  description: string;
+  href: string;
+  color: string;
+  tile: string;
+}[] = [
   {
-    label: "01",
-    title: "mirror mode",
+    icon: "lessons",
+    title: "guided lessons",
     description:
-      "see your hand skeleton tracked in real time. pick any gesture, practise, and get instant accuracy feedback.",
-    href: "/mirror",
-    color: "bg-brand-500",
-  },
-  {
-    label: "02",
-    title: "live mode",
-    description:
-      "sign freely, HighFive matches your gesture against the full library and builds a sentence on the fly.",
-    href: "/live",
-    color: "bg-accent-mint",
-  },
-  {
-    label: "03",
-    title: "guided routines",
-    description:
-      "scenario-based lessons walk you through conversations step by step. adaptive hints kick in if you get stuck.",
+      "tiny conversations, one sign at a time. stuck? the demo slows down and a guide hand shows you the shape.",
     href: "/learn",
     color: "bg-accent-peach",
+    tile: "from-accent-peach/60 to-white",
   },
   {
-    label: "04",
-    title: "alphabet",
+    icon: "mirror",
+    title: "practice any sign",
     description:
-      "every letter has its own page, shape, demo loop, and a list of words to fingerspell on camera.",
+      "pick a sign, hold it up, and watch your hand turn green when it's right. left hand, right hand or both.",
+    href: "/mirror",
+    color: "bg-brand-500",
+    tile: "from-brand-100 to-white",
+  },
+  {
+    icon: "live",
+    title: "live mode",
+    description:
+      "sign freely and see your words appear as a sentence. it can read them out loud too.",
+    href: "/live",
+    color: "bg-accent-mint",
+    tile: "from-accent-mint/50 to-white",
+  },
+  {
+    icon: "alphabet",
+    title: "the alphabet",
+    description:
+      "every letter gets its own page with a moving demo and words to spell, starting with your name.",
     href: "/alphabet",
     color: "bg-accent-lilac",
+    tile: "from-accent-lilac/50 to-white",
   },
   {
-    label: "05",
-    title: "study mode",
+    icon: "study",
+    title: "study without a camera",
     description:
-      "no camera? flip through illustrated cards, memorize each sign, and quiz yourself. works anywhere, even offline.",
+      "flashcards and quick quizzes that work anywhere, even on the bus with no signal.",
     href: "/study",
     color: "bg-accent-sun",
+    tile: "from-accent-sun/50 to-white",
   },
-] as const;
+  {
+    icon: "play",
+    title: "games",
+    description:
+      "simon says with signs. watch, copy it before the timer runs out, and beat your best score.",
+    href: "/play",
+    color: "bg-accent-peach",
+    tile: "from-accent-peach/50 to-white",
+  },
+];
+
+function FeatureGlyph({ icon }: { icon: FeatureIcon }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  switch (icon) {
+    case "lessons":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <path {...common} d="M4 5.5h7a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H4z" />
+          <path {...common} d="M20 5.5h-5a2 2 0 0 0-2 2V19a2 2 0 0 1 2-2h5z" />
+        </svg>
+      );
+    case "mirror":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <rect {...common} x="4" y="3.5" width="16" height="17" rx="5" />
+          <path {...common} d="M9.5 15v-4.5a1 1 0 0 1 2 0V9a1 1 0 0 1 2 0v1.5a1 1 0 0 1 2 0V14a3 3 0 0 1-3 3h-.5a2.5 2.5 0 0 1-2.5-2" />
+        </svg>
+      );
+    case "live":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <path {...common} d="M4 7.5A3.5 3.5 0 0 1 7.5 4h9A3.5 3.5 0 0 1 20 7.5v5a3.5 3.5 0 0 1-3.5 3.5H11l-4 4v-4h0.5A3.5 3.5 0 0 1 4 12.5z" />
+          <path {...common} d="M8.5 10h7M8.5 13h4" />
+        </svg>
+      );
+    case "alphabet":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <path {...common} d="m4 18 4-12 4 12M5.5 14h5" />
+          <path {...common} d="M15 6h3a2.5 2.5 0 0 1 0 5h-3zm0 5h3.5a3.5 3.5 0 0 1 0 7H15z" />
+        </svg>
+      );
+    case "study":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <rect {...common} x="3.5" y="6" width="13" height="14" rx="3" />
+          <path {...common} d="M7.5 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2" />
+        </svg>
+      );
+    case "play":
+      return (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+          <path {...common} d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.3A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z" />
+          <path {...common} d="M7.5 11v2.5M6.25 12.25h2.5" />
+          <circle cx="16.5" cy="11.5" r="1" fill="currentColor" />
+        </svg>
+      );
+  }
+}
 
 function Features() {
   return (
@@ -160,45 +232,36 @@ function Features() {
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-sm tracking-wide text-ink-faint">
-              what you can do
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">
-              five ways to learn and teach
+            <p className="text-sm font-semibold text-brand-700">what you can do</p>
+            <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
+              pick how you want to learn
             </h2>
           </div>
           <p className="max-w-sm text-sm text-ink-soft">
-            every mode runs on the same on-device 21-point hand landmark
-            tracker, nothing leaves your browser.
+            every part of HighFive runs on your own device. the camera picture never leaves your
+            browser.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <Link
               key={f.title}
               href={f.href}
-              className="group relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-ink/10 bg-white p-8 transition duration-300 hover:-translate-y-1 hover:shadow-lifted"
+              className="group relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-white/80 bg-white/85 p-7 shadow-soft backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-lifted"
             >
               <span
-                className={`absolute -right-6 -top-6 h-20 w-20 rounded-full ${f.color} opacity-60 blur-2xl transition duration-500 group-hover:opacity-90`}
+                className={`absolute -right-8 -top-8 h-24 w-24 rounded-full ${f.color} opacity-40 blur-2xl transition duration-500 group-hover:opacity-80`}
               />
-              <div className="relative flex items-center justify-between">
-                <span className="font-mono text-xs text-ink-faint">
-                  {f.label}
-                </span>
-                <span
-                  className={`h-3 w-3 rounded-full ${f.color} ring-4 ring-white`}
-                />
-              </div>
-              <h3 className="relative font-display text-2xl font-semibold">
-                {f.title}
-              </h3>
-              <p className="relative text-ink-soft leading-relaxed">
-                {f.description}
-              </p>
-              <span className="relative mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand-600">
-                explore
+              <span
+                className={`relative grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${f.tile} text-ink shadow-soft ring-1 ring-ink/5 transition duration-300 group-hover:-rotate-6 group-hover:scale-105`}
+              >
+                <FeatureGlyph icon={f.icon} />
+              </span>
+              <h3 className="relative font-display text-xl font-semibold">{f.title}</h3>
+              <p className="relative leading-relaxed text-ink-soft">{f.description}</p>
+              <span className="relative mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-brand-600">
+                open
                 <Arrow />
               </span>
             </Link>
@@ -211,38 +274,35 @@ function Features() {
 
 const STEPS = [
   {
-    num: "01",
-    title: "see the gesture",
+    num: "1",
+    title: "watch it",
     detail:
-      "watch a looping demo of each sign, slow mode and ghost-hand overlays help you lock in the shape.",
+      "a moving demo shows the sign. if it's tricky, it slows down and a guide hand appears over yours.",
     accent: "bg-accent-peach",
   },
   {
-    num: "02",
-    title: "try it yourself",
+    num: "2",
+    title: "try it",
     detail:
-      "your webcam tracks 21 hand landmarks. HighFive compares them in real time and shows exactly where you drift.",
-    accent: "bg-brand-500",
+      "hold your hands up to the camera. each finger lights up green when it's in the right place.",
+    accent: "bg-brand-500 text-white",
   },
   {
-    num: "03",
-    title: "earn and advance",
+    num: "3",
+    title: "keep going",
     detail:
-      "streak days, xp, achievements, and level-ups keep you coming back. the adaptive engine gets harder as you improve.",
+      "streaks, levels and a buddy who dances when you get it right. a few minutes a day adds up fast.",
     accent: "bg-accent-mint",
   },
 ] as const;
 
 function HowItWorks() {
   return (
-    <section className="relative overflow-hidden border-y border-ink/10 bg-surface-muted py-24">
-      <div className="absolute inset-0 bg-soft-grid bg-grid-md opacity-40" />
+    <section className="relative overflow-hidden border-y border-white/70 bg-white/50 py-24 backdrop-blur-sm">
       <div className="container-page relative">
-        <p className="font-mono text-sm tracking-wide text-ink-faint">
-          how it works
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">
-          three steps to fluency
+        <p className="text-sm font-semibold text-brand-700">how it works</p>
+        <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
+          watch, try, keep going
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
@@ -252,7 +312,7 @@ function HowItWorks() {
             >
               <div className="flex items-center gap-3">
                 <span
-                  className={`grid h-10 w-10 place-items-center rounded-xl ${s.accent} font-display text-sm font-bold text-ink`}
+                  className={`grid h-10 w-10 place-items-center rounded-xl ${s.accent} font-display text-base font-bold`}
                 >
                   {s.num}
                 </span>
@@ -287,7 +347,7 @@ function Audience() {
         <AudienceCard
           eyebrow="for families"
           title="learn alongside your child"
-          body="set up family profiles, track each learner's progress independently, and practise together. no sign language experience required, HighFive guides both of you."
+          body="give everyone at home their own profile and see how each person is getting on. you don't need to know any signs yet, HighFive teaches both of you."
           href="/family"
           cta="family dashboard"
           accent="from-accent-mint/40 to-accent-peach/30"
@@ -295,8 +355,8 @@ function Audience() {
         />
         <AudienceCard
           eyebrow="for educators"
-          title="see where every learner drifts"
-          body="accuracy trends, weak gestures, and per-finger heatmaps for each student. create custom routines tailored to your class and watch them practise in real time."
+          title="see who needs a hand"
+          body="accuracy over time, the signs each learner finds hardest, and which fingers slip most. build your own routines for the class in a couple of minutes."
           href="/educator"
           cta="educator view"
           accent="from-accent-lilac/40 to-brand-100/50"
@@ -328,11 +388,8 @@ function AudienceCard({
     <div
       className={`relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-ink/10 bg-gradient-to-br ${accent} p-8`}
     >
-      <div className="absolute right-6 top-6 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-faint">
-        <span className={`h-2 w-2 rounded-full ${dot}`} />
-        live
-      </div>
-      <p className="font-mono text-xs tracking-wide text-ink-faint">
+      <p className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+        <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
         {eyebrow}
       </p>
       <h3 className="font-display text-2xl font-bold md:text-3xl">{title}</h3>
@@ -355,7 +412,6 @@ function CallToAction() {
   return (
     <section className="relative overflow-hidden bg-ink py-24 text-white">
       <div className="absolute inset-0 bg-brand-mesh opacity-25" />
-      <div className="absolute inset-0 bg-soft-grid bg-grid-md opacity-[0.06]" />
       <div className="container-page relative flex flex-col items-center gap-6 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">
           your camera · your pace · your hands

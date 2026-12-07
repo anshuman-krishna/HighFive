@@ -76,5 +76,5 @@ if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items()) if name.startswith("test_")]
     for name, fn in tests:
         fn()
-        print(f"ok — {name}")
+        print(f"ok, {name}")
     print(f"\n{len(tests)} checks passed over {len(GESTURES)} references.")

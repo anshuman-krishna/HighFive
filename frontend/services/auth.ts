@@ -87,7 +87,10 @@ export async function register(payload: RegisterPayload): Promise<AuthSession> {
     if (statusOf(err) === 422) {
       throw new AuthError("the server didn't accept those details, check each field.");
     }
-    if (unreachable(err)) return registerLocally(payload);
+    if (statusOf(err) === 503) {
+      throw new AuthError("new accounts are paused while we rebuild our database. try the demo account for now.");
+    }
+    if (unreachable(err) && process.env.NEXT_PUBLIC_READ_ONLY === "0") return registerLocally(payload);
     throw new AuthError("something went wrong on our side. give it another go.");
   }
 }
@@ -138,12 +141,29 @@ function writeLocal(all: Record<string, LocalAccount>) {
   }
 }
 
+// a slow, salted key derivation so a copied localStorage can't be brute-forced cheaply
+const LOCAL_KDF_ITERATIONS = 210_000;
+
 async function digest(password: string, salt: string): Promise<string> {
   if (!globalThis.crypto?.subtle) {
     throw new AuthError("can't reach the server, and this browser can't store an account offline.");
   }
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: LOCAL_KDF_ITERATIONS },
+    key,
+    256,
+  );
+  return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sameDigest(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 function randomId(len = 10): string {
@@ -197,11 +217,25 @@ async function registerLocally(payload: RegisterPayload): Promise<AuthSession> {
 
 async function loginLocally(email: string, password: string): Promise<AuthSession | null> {
   if (typeof window === "undefined") return null;
-  const entry = readLocal()[email.trim().toLowerCase()];
+  const key = email.trim().toLowerCase();
+  const all = readLocal();
+  const entry = all[key];
   if (!entry) return null;
   try {
-    return (await digest(password, entry.salt)) === entry.hash ? localSession(entry) : null;
+    if (sameDigest(await digest(password, entry.salt), entry.hash)) return localSession(entry);
+    // accounts saved by older builds used a single sha-256; accept once and upgrade
+    if (sameDigest(await legacyDigest(password, entry.salt), entry.hash)) {
+      const upgraded = { ...entry, hash: await digest(password, entry.salt) };
+      writeLocal({ ...all, [key]: upgraded });
+      return localSession(upgraded);
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+async function legacyDigest(password: string, salt: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 }

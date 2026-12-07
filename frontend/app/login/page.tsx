@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Segmented } from "@/components/form/choices";
 import { selectSession, useAuthStore, useHydrated } from "@/lib/auth-store";
+import { READ_ONLY, useSiteNotice } from "@/lib/site-status";
 import { Fingerspell } from "@/modules/auth/Fingerspell";
 import { DEMO, SignInForm } from "@/modules/auth/SignInForm";
 import { SignUpForm } from "@/modules/auth/SignUpForm";
@@ -42,6 +43,15 @@ function LoginInner() {
   useEffect(() => {
     if (hydrated && session && !justSignedIn) router.replace(next ?? "/progress");
   }, [hydrated, session, justSignedIn, next, router]);
+
+  // the first time someone heads for sign-up, explain the pause up front
+  const explainedRef = useRef(false);
+  useEffect(() => {
+    if (mode !== "signup" || !READ_ONLY || explainedRef.current) return;
+    explainedRef.current = true;
+    const t = window.setTimeout(() => useSiteNotice.getState().showPaused("create-account"), 350);
+    return () => window.clearTimeout(t);
+  }, [mode]);
 
   function switchTo(m: Mode) {
     setMode(m);

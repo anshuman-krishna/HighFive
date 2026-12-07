@@ -1,21 +1,26 @@
 "use client";
 
 import { useMemo } from "react";
+import { noteCoach } from "@/modules/learning/feedback";
 import type { CompareResult } from "./comparator";
+import type { HandMode } from "./hands";
 import { fingertipLabelFor } from "./landmarks";
+import type { ReadingNote } from "./scoring";
 
 type Props = {
   result: CompareResult | null;
   hasHand: boolean;
   gestureHint: string;
+  note?: ReadingNote;
+  mode?: HandMode;
 };
 
-export function CoachHint({ result, hasHand, gestureHint }: Props) {
-  const copy = useMemo(() => buildCopy(result, hasHand, gestureHint), [
-    result,
-    hasHand,
-    gestureHint,
-  ]);
+export function CoachHint({ result, hasHand, gestureHint, note = null, mode = "both" }: Props) {
+  const copy = useMemo(() => {
+    const special = noteCoach(note, mode, gestureHint);
+    if (special) return { eyebrow: "coach", ...special };
+    return buildCopy(result, hasHand, gestureHint);
+  }, [result, hasHand, gestureHint, note, mode]);
 
   return (
     <div className="rounded-3xl border border-ink/5 bg-white p-5 shadow-soft">

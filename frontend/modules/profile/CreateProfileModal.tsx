@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { allowWrite } from "@/lib/site-status";
 import { useAppStore } from "@/lib/store";
 import {
   createProfile,
@@ -65,6 +66,7 @@ export function CreateProfileModal({ open, onClose, onCreated }: Props) {
   const submit = async () => {
     const trimmed = name.trim();
     if (!trimmed || busy) return;
+    if (!allowWrite("add-profile")) return;
     setBusy(true);
 
     const created = await createProfile({

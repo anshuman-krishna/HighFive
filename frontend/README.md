@@ -63,3 +63,15 @@ public/      pwa manifest, service worker, icons
   while a practice route is open and the tab is visible. they're kept per
   profile per day in localStorage and synced to `/goals/{id}/practice`
   every 30 seconds with idempotency keys.
+- signs live in two places: one-hand shapes in `modules/mirror/gestures.ts`
+  and two-hand signs in `modules/mirror/signs.ts`, which pair a lead shape
+  with a base shape. the tracker reads up to two hands, and the hand
+  picker (both, left only, right only) is remembered per device.
+- while `NEXT_PUBLIC_READ_ONLY` is on, `lib/site-status.ts` stops writes the
+  user asked for and explains why in a dialog, background saves are
+  skipped, and `lib/local-progress.ts` keeps xp and streaks moving on the
+  device.
+- the practice buddy and its tour live in `modules/buddy/`. tour steps
+  point at elements by their `data-tour` attribute.
+- `next.config.mjs` sets the content security policy. the hand tracker
+  needs `cdn.jsdelivr.net` (wasm) and `storage.googleapis.com` (model).

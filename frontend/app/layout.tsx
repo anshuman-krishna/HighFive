@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
+import { RebuildNotice } from "@/components/RebuildNotice";
 import { RouteFade } from "@/components/RouteFade";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { SignMark } from "@/components/SignMark";
+import { DesktopNav, MobileNav } from "@/components/SiteNav";
 import { GamificationLayer } from "@/modules/gamification/GamificationLayer";
 import { HUD } from "@/modules/gamification/HUD";
 import { ProfileSwitcher } from "@/modules/profile/ProfileSwitcher";
@@ -25,9 +28,15 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "HighFive, learn sign language, live",
+  title: {
+    default: "HighFive · learn sign language with your hands",
+    template: "%s · HighFive",
+  },
   description:
-    "Real-time, computer-vision-powered sign language learning for families, educators, and therapists.",
+    "Learn sign language with your camera. HighFive watches your hands, shows you what to fix and cheers you on. Made for learners, families and classrooms.",
+  applicationName: "HighFive",
+  referrer: "strict-origin-when-cross-origin",
+  formatDetection: { telephone: false, email: false, address: false },
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",
@@ -45,15 +54,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
+        <a
+          href="#main"
+          className="sr-only z-[70] rounded-lg bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          skip to content
+        </a>
         <Providers>
+          <AmbientBackdrop />
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
-            <main className="flex-1">
+            <main id="main" className="flex-1">
               <RouteFade>{children}</RouteFade>
             </main>
             <SiteFooter />
           </div>
           <GamificationLayer />
+          <RebuildNotice />
           <ServiceWorkerRegistration />
         </Providers>
       </body>
@@ -63,76 +80,57 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/10 bg-surface/85 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center gap-6">
+    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(26,29,38,0.04)] backdrop-blur-xl">
+      <div className="container-page relative flex h-16 items-center gap-4 lg:gap-6">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 font-display text-base font-bold tracking-tight"
+          className="group flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight"
         >
           <SignMark size={30} className="transition-transform group-hover:-rotate-6" />
           <span>
             High<span className="text-brand-500">Five</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 text-sm md:flex">
-          <NavLink href="/learn">learn</NavLink>
-          <NavLink href="/alphabet">alphabet</NavLink>
-          <NavLink href="/study">study</NavLink>
-          <NavLink href="/live">live</NavLink>
-          <NavLink href="/mirror">mirror</NavLink>
-          <NavLink href="/play">play</NavLink>
-          <NavLink href="/family">family</NavLink>
-          <NavLink href="/educator">educator</NavLink>
-        </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <DesktopNav />
+        <div className="ml-auto flex items-center gap-2 md:gap-3">
           <NetworkIndicator />
           <HUD />
-          <ProfileSwitcher />
+          <div data-tour="profile" className="flex items-center gap-2">
+            <ProfileSwitcher />
+          </div>
+          <MobileNav />
         </div>
       </div>
     </header>
   );
 }
 
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="relative rounded-lg px-3 py-1.5 text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-soft"
-    >
-      {children}
-    </Link>
-  );
-}
-
 function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-ink/10 bg-white py-8">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
-      <div className="container-page flex flex-wrap items-center justify-between gap-3 text-xs text-ink-faint">
-        <div className="flex items-center gap-2">
-          <SignMark size={20} />
-          <span className="font-display font-semibold text-ink">HighFive</span>
-          <span className="hidden md:inline">·</span>
-          <span className="hidden md:inline">real-time sign language learning</span>
-          <span>·</span>
-          <Link href="/flashcards" className="underline-offset-2 hover:text-ink hover:underline">
-            print flashcards
-          </Link>
+    <footer className="relative border-t border-ink/5 bg-white/70 py-10 backdrop-blur">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
+      <div className="container-page flex flex-col gap-6 text-sm text-ink-soft md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-3">
+          <SignMark size={26} />
+          <div>
+            <p className="font-display font-semibold text-ink">HighFive</p>
+            <p className="text-xs text-ink-faint">sign language, one hand shape at a time.</p>
+          </div>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest">
-          <span className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-accent-mint animate-pulseRing" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-mint" />
-            </span>
-            on-device vision
-          </span>
-          <span>·</span>
-          <span>21 landmarks</span>
-          <span>·</span>
-          <span>account optional</span>
-        </div>
+        <nav aria-label="footer" className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
+          <Link href="/learn" className="hover:text-ink">lessons</Link>
+          <Link href="/mirror" className="hover:text-ink">practice</Link>
+          <Link href="/study" className="hover:text-ink">study without a camera</Link>
+          <Link href="/flashcards" className="hover:text-ink">printable flashcards</Link>
+          <Link href="/login" className="hover:text-ink">sign in</Link>
+        </nav>
+        <p className="flex items-center gap-2 text-xs text-ink-faint">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+            <rect x="2.5" y="6" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          </svg>
+          your camera never leaves your device
+        </p>
       </div>
     </footer>
   );

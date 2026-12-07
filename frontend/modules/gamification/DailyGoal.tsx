@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { allowWrite } from "@/lib/site-status";
 import { useAppStore } from "@/lib/store";
 import { updateDailyGoal } from "@/services/api";
 
@@ -22,6 +23,7 @@ export function DailyGoalStrip() {
 
   async function adjustTarget(delta: number) {
     if (!profileId || saving) return;
+    if (!allowWrite("change-goal")) return;
     const next = Math.min(Math.max(target + delta, MIN_TARGET), MAX_TARGET);
     if (next === target) return;
     setSaving(true);
@@ -36,7 +38,7 @@ export function DailyGoalStrip() {
   return (
     <div className="flex items-center gap-4 rounded-3xl border border-ink/5 bg-white p-4 shadow-soft">
       <div className="flex items-center gap-2 text-sm">
-        <span className="pill w-fit">daily goal</span>
+        <span className="pill w-fit whitespace-nowrap">daily goal</span>
         <span className="font-medium">
           {progress} / {target} signs today
         </span>

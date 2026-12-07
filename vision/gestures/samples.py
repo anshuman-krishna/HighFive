@@ -163,7 +163,41 @@ GESTURES: dict[str, np.ndarray] = {
 }
 
 
+# signs made with both hands, as (lead hand, base hand) shapes from the catalogue
+# above; keep in sync with frontend/modules/mirror/signs.ts
+TWO_HAND_SIGNS: dict[str, tuple[str, str]] = {
+    "both_book": ("letter_b", "letter_b"),
+    "both_more": ("more", "more"),
+    "both_school": ("school", "letter_b"),
+    "both_help": ("help", "letter_b"),
+    "both_friend": ("letter_x", "letter_x"),
+    "both_play": ("play", "play"),
+    "both_finished": ("finished", "finished"),
+    "both_love": ("letter_s", "letter_s"),
+    "both_big": ("letter_l", "letter_l"),
+    "both_open": ("open", "open"),
+    "both_name": ("letter_h", "letter_h"),
+    "both_family": ("letter_f", "letter_f"),
+    "both_want": ("want", "want"),
+    "both_scared": ("scared", "scared"),
+    "both_rain": ("rain", "rain"),
+    "both_cold": ("cold", "cold"),
+    "both_car": ("letter_a", "letter_a"),
+    "both_again": ("again", "letter_b"),
+    "both_doctor": ("doctor", "letter_b"),
+    "both_night": ("night", "letter_b"),
+    "both_baby": ("baby", "baby"),
+    "both_ball": ("ball", "ball"),
+    "both_now": ("now", "now"),
+}
+
+SIGN_IDS: frozenset[str] = frozenset(GESTURES) | frozenset(TWO_HAND_SIGNS)
+
+
 def get_reference(gesture_id: str) -> np.ndarray:
+    """Shape for one hand; a two-hand sign answers with its lead hand."""
+    if gesture_id in TWO_HAND_SIGNS:
+        return GESTURES[TWO_HAND_SIGNS[gesture_id][0]]
     try:
         return GESTURES[gesture_id]
     except KeyError as exc:

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { useAppStore } from "@/lib/store";
 import { recordStudySession } from "@/services/api";
 import { HandDiagram } from "./HandDiagram";
 import { displayTerm } from "./StudyCard";
@@ -131,6 +132,7 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
     gradeCard(profileId, q.card.id, correct ? "good" : "again");
     if (correct) setScore((s) => s + 1);
     else setMissed((m) => [...m, q.card]);
+    useAppStore.getState().setMascotMood(correct ? "happy" : "encouraging");
   };
 
   const next = () => {

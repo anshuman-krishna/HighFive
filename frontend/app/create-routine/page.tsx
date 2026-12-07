@@ -8,6 +8,7 @@ import { GESTURE_LIST, type GestureId } from "@/modules/mirror/gestures";
 import { GestureSelector } from "@/modules/routine-builder/GestureSelector";
 import { RoutinePreview } from "@/modules/routine-builder/RoutinePreview";
 import { StepBuilder } from "@/modules/routine-builder/StepBuilder";
+import { allowWrite } from "@/lib/site-status";
 import { useAppStore } from "@/lib/store";
 import {
   createRoutine,
@@ -122,6 +123,7 @@ function CreateRoutineInner() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (invalidStepIds.length > 0) return null;
+      if (!allowWrite("save-routine")) return null;
       if (editId) {
         return updateRoutine(editId, {
           name,

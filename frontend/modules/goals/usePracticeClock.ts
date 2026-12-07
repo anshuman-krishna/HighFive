@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { addDays, dayKey, weekdayIndex } from "@/lib/dates";
 import { secondsOn, usePracticeStore } from "@/lib/practice-store";
 import { useAppStore } from "@/lib/store";
+import { READ_ONLY } from "@/lib/site-status";
 import { postPractice } from "@/services/goals";
 import { HttpFailure } from "@/services/http";
 
@@ -22,7 +23,8 @@ export function isPracticeRoute(pathname: string): boolean {
 let syncing = false;
 
 export async function syncPractice() {
-  if (syncing) return;
+  // minutes keep adding up on the device; they sync once writes are back
+  if (syncing || READ_ONLY) return;
   syncing = true;
   try {
     const store = usePracticeStore.getState();

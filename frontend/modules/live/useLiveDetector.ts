@@ -1,93 +1,116 @@
 "use client";
 
+import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import {
   compareNormalized,
   normalizeLandmarks,
   type CompareResult,
 } from "@/modules/mirror/comparator";
-import { WORD_GESTURES, type GestureId } from "@/modules/mirror/gestures";
-import {
-  HAND_LANDMARKER_OPTIONS,
-  MODEL_URL,
-  preferredDelegate,
-  WASM_BASE,
-} from "@/modules/mirror/landmarkerConfig";
+import { WORD_GESTURES } from "@/modules/mirror/gestures";
+import { handsForMode, readHands, type HandMode, type TrackedHand } from "@/modules/mirror/hands";
+import { createHandLandmarker } from "@/modules/mirror/landmarkerConfig";
 import type { Landmark } from "@/modules/mirror/landmarks";
+import { readSign, type HandReading } from "@/modules/mirror/scoring";
+import { TWO_HAND_LIST, type SignId } from "@/modules/mirror/signs";
 
-const LIVE_THRESHOLD = 0.50;
+const LIVE_THRESHOLD = 0.5;
 const SWAP_AFTER_FRAMES = 2;
 const ACCURACY_WINDOW = 4;
+// a two-hand match has to beat the best one-hand match by this much, so a
+// second hand drifting into frame doesn't hijack an ordinary sign
+const TWO_HAND_MARGIN = 0.03;
 
-const GESTURE_ENTRIES = Object.entries(WORD_GESTURES) as [GestureId, readonly Landmark[]][];
+const WORD_ENTRIES = Object.entries(WORD_GESTURES) as [SignId, readonly Landmark[]][];
 
 export type LiveMatch = {
-  gestureId: GestureId;
+  gestureId: SignId;
   accuracy: number;
   result: CompareResult;
 };
 
 export type LiveFrame = {
-  landmarks: Landmark[] | null;
+  hands: HandReading[];
+  ignored: TrackedHand[];
   match: LiveMatch | null;
+  wrongHand: boolean;
 };
 
 type Status = "idle" | "loading" | "ready" | "error";
 
+const EMPTY: LiveFrame = { hands: [], ignored: [], match: null, wrongHand: false };
+
+function bestOneHand(hand: TrackedHand): LiveMatch | null {
+  const normalized = normalizeLandmarks(hand.landmarks);
+  let best: LiveMatch | null = null;
+  for (const [gid, ref] of WORD_ENTRIES) {
+    const result = compareNormalized(normalized, ref);
+    if (result.accuracy >= LIVE_THRESHOLD && (!best || result.accuracy > best.accuracy)) {
+      best = { gestureId: gid, accuracy: result.accuracy, result };
+    }
+  }
+  return best;
+}
+
 export function useLiveDetector({
   videoRef,
   enabled,
+  handMode,
   intervalMs = 200,
 }: {
   videoRef: React.RefObject<HTMLVideoElement>;
   enabled: boolean;
+  handMode: HandMode;
   intervalMs?: number;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [frame, setFrame] = useState<LiveFrame>({ landmarks: null, match: null });
+  const [frame, setFrame] = useState<LiveFrame>(EMPTY);
 
   const landmarkerRef = useRef<HandLandmarker | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastEvalRef = useRef(0);
-  const cancelledRef = useRef(false);
   const matchRef = useRef<{
-    current: GestureId | null;
-    candidate: GestureId | null;
+    current: SignId | null;
+    candidate: SignId | null;
     candidateCount: number;
     buf: number[];
     lastResult: CompareResult | null;
   }>({ current: null, candidate: null, candidateCount: 0, buf: [], lastResult: null });
 
   useEffect(() => {
-    cancelledRef.current = false;
+    let cancelled = false;
     setStatus("loading");
-    (async () => {
-      try {
-        const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
-        const landmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: MODEL_URL, delegate: preferredDelegate() },
-          ...HAND_LANDMARKER_OPTIONS,
-        });
-        if (cancelledRef.current) {
+    createHandLandmarker()
+      .then((landmarker) => {
+        if (cancelled) {
           landmarker.close();
           return;
         }
         landmarkerRef.current = landmarker;
         setStatus("ready");
-      } catch (err) {
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
         setStatus("error");
         setError(err instanceof Error ? err.message : "failed to load model.");
-      }
-    })();
+      });
     return () => {
-      cancelledRef.current = true;
+      cancelled = true;
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
     };
   }, []);
+
+  const resetMatch = () => {
+    const sm = matchRef.current;
+    sm.current = null;
+    sm.candidate = null;
+    sm.candidateCount = 0;
+    sm.buf = [];
+    sm.lastResult = null;
+  };
 
   const tick = useCallback(
     (now: number) => {
@@ -99,35 +122,46 @@ export function useLiveDetector({
       if (now - lastEvalRef.current < intervalMs) return;
       lastEvalRef.current = now;
 
-      let detection;
+      let all: TrackedHand[];
       try {
-        detection = landmarker.detectForVideo(video, now);
+        all = readHands(landmarker.detectForVideo(video, now));
       } catch {
         return;
       }
-      const hand = detection.landmarks?.[0];
-      if (!hand || hand.length === 0) {
-        const sm = matchRef.current;
-        sm.current = null;
-        sm.candidate = null;
-        sm.candidateCount = 0;
-        sm.buf = [];
-        sm.lastResult = null;
-        setFrame({ landmarks: null, match: null });
+      const considered = handsForMode(all, handMode);
+      const ignored = all.filter((h) => !considered.includes(h));
+      if (considered.length === 0) {
+        resetMatch();
+        setFrame({ ...EMPTY, ignored, wrongHand: all.length > 0 });
         return;
       }
 
-      const landmarks: Landmark[] = hand.map((p) => ({ x: p.x, y: p.y, z: p.z }));
-      const normalized = normalizeLandmarks(landmarks);
-
       let raw: LiveMatch | null = null;
-      for (const [gid, ref] of GESTURE_ENTRIES) {
-        const result = compareNormalized(normalized, ref);
-        if (result.accuracy >= LIVE_THRESHOLD) {
-          if (!raw || result.accuracy > raw.accuracy) {
-            raw = { gestureId: gid, accuracy: result.accuracy, result };
+      let rawHands: HandReading[] = [];
+      for (const hand of considered) {
+        const m = bestOneHand(hand);
+        if (m && (!raw || m.accuracy > raw.accuracy)) {
+          raw = m;
+          rawHands = [{ side: hand.side, landmarks: hand.landmarks, result: m.result, role: "solo" }];
+        }
+      }
+      if (handMode === "both" && considered.length >= 2) {
+        for (const sign of TWO_HAND_LIST) {
+          const reading = readSign(considered, sign.id, "both");
+          const acc = reading.result?.accuracy ?? 0;
+          if (acc >= LIVE_THRESHOLD && acc > (raw?.accuracy ?? 0) + TWO_HAND_MARGIN && reading.result) {
+            raw = { gestureId: sign.id, accuracy: acc, result: reading.result };
+            rawHands = reading.hands;
           }
         }
+      }
+      if (rawHands.length === 0) {
+        rawHands = considered.map((h) => ({
+          side: h.side,
+          landmarks: h.landmarks,
+          result: { accuracy: 0, band: "incorrect" as const, incorrectPoints: [] },
+          role: "solo" as const,
+        }));
       }
 
       const sm = matchRef.current;
@@ -142,11 +176,7 @@ export function useLiveDetector({
         sm.candidateCount = 0;
         sm.lastResult = raw.result;
         const avg = sm.buf.reduce((s, v) => s + v, 0) / sm.buf.length;
-        stable = {
-          gestureId: sm.current,
-          accuracy: avg,
-          result: { ...raw.result, accuracy: avg },
-        };
+        stable = { gestureId: sm.current, accuracy: avg, result: { ...raw.result, accuracy: avg } };
       } else {
         if (raw.gestureId === sm.candidate) sm.candidateCount += 1;
         else {
@@ -161,21 +191,14 @@ export function useLiveDetector({
           sm.lastResult = raw.result;
           stable = raw;
         } else if (sm.current && sm.lastResult) {
-          const avg =
-            sm.buf.length > 0
-              ? sm.buf.reduce((s, v) => s + v, 0) / sm.buf.length
-              : 0;
-          stable = {
-            gestureId: sm.current,
-            accuracy: avg,
-            result: { ...sm.lastResult, accuracy: avg },
-          };
+          const avg = sm.buf.length > 0 ? sm.buf.reduce((s, v) => s + v, 0) / sm.buf.length : 0;
+          stable = { gestureId: sm.current, accuracy: avg, result: { ...sm.lastResult, accuracy: avg } };
         }
       }
 
-      setFrame({ landmarks, match: stable });
+      setFrame({ hands: rawHands, ignored, match: stable, wrongHand: false });
     },
-    [videoRef, intervalMs],
+    [videoRef, intervalMs, handMode],
   );
 
   useEffect(() => {
