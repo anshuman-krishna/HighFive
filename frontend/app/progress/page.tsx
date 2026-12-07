@@ -77,7 +77,7 @@ function ProgressInner() {
             {initialOf(profile.display_name)}
           </div>
           <div className="min-w-0">
-            <p className="font-mono text-xs tracking-wide text-ink-faint">
+            <p className="text-xs font-semibold text-ink-faint">
               {isOwn ? "your progress" : `${profile.display_name}'s progress`} · {profile.role}
             </p>
             <h1 className="truncate font-display text-3xl font-bold tracking-tight md:text-4xl">
@@ -124,10 +124,10 @@ function ProgressInner() {
           </section>
 
           <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-            <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+            <div className="hf-panel p-6">
               <WeekStrip secondsFor={secondsFor} targetMinutes={plan.daily_minutes} practiceDays={plan.practice_days} />
             </div>
-            <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+            <div className="hf-panel p-6">
               <PracticeCalendar
                 secondsFor={secondsFor}
                 targetMinutes={plan.daily_minutes}
@@ -140,7 +140,7 @@ function ProgressInner() {
           <PlanTimeline plan={plan} secondsFor={secondsFor} today={today} />
 
           <section className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
-            <div className="flex flex-col gap-4 rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+            <div className="flex flex-col gap-4 hf-panel p-6">
               <h2 className="font-display text-lg font-semibold">the long view</h2>
               <dl className="grid grid-cols-2 gap-3">
                 <Stat label="streak" value={`${summary?.current_streak ?? 0}d`} />
@@ -182,7 +182,7 @@ function planStatusLine(plan: LearningPlan, dayOfPlan: number | null, today: str
 }
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`flex flex-col rounded-3xl border border-ink/5 bg-white p-6 shadow-soft ${className}`}>{children}</div>;
+  return <div className={`flex flex-col hf-panel p-6 ${className}`}>{children}</div>;
 }
 
 function MinutesCard({ minutes, plan, today }: { minutes: number; plan: LearningPlan; today: string }) {
@@ -191,7 +191,7 @@ function MinutesCard({ minutes, plan, today }: { minutes: number; plan: Learning
   const rest = !plan.practice_days.includes(weekdayIndex(today));
   return (
     <Card className="items-start gap-4">
-      <span className="font-mono text-[11px] uppercase tracking-widest text-ink-faint">minutes today</span>
+      <span className="text-xs font-semibold text-ink-faint">minutes today</span>
       <div className="flex w-full items-center gap-5">
         <MinutesRing value={minutes} target={target} size={104} stroke={9} label={`${minutes} of ${target} minutes`}>
           <span className="text-center leading-none">
@@ -217,7 +217,7 @@ function SignsCard({ progress, target }: { progress: number; target: number }) {
   const shown = Math.min(progress, target);
   return (
     <Card className="gap-4">
-      <span className="font-mono text-[11px] uppercase tracking-widest text-ink-faint">clean signs today</span>
+      <span className="text-xs font-semibold text-ink-faint">clean signs today</span>
       <p className="font-display text-5xl font-bold leading-none tabular-nums">
         {progress}
         <span className="text-2xl text-ink-faint">/{target}</span>
@@ -248,7 +248,7 @@ function AccuracyCard({ current, target, attempts }: { current: number | null; t
   const gap = current === null ? null : target - current;
   return (
     <Card className="gap-4">
-      <span className="font-mono text-[11px] uppercase tracking-widest text-ink-faint">average accuracy</span>
+      <span className="text-xs font-semibold text-ink-faint">average accuracy</span>
       <p className="font-display text-5xl font-bold leading-none tabular-nums">
         {current === null ? "–" : `${current}%`}
         <span className="ml-2 text-base font-medium text-ink-faint">aim {target}%</span>
@@ -306,7 +306,7 @@ function PlanTimeline({
           : "behind, shorter sessions still count";
 
   return (
-    <section className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+    <section className="hf-panel p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="font-display text-lg font-semibold">the plan so far</h2>
         <span className={`pill ${ratio >= 0.8 ? "bg-accent-mint/40 text-ink" : ratio >= 0.5 ? "bg-accent-sun/50 text-ink" : "bg-rose-100 text-rose-700"}`}>
@@ -333,7 +333,7 @@ function PlanTimeline({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-surface-muted px-4 py-3">
-      <dt className="text-[10px] uppercase tracking-widest text-ink-faint">{label}</dt>
+      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
       <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
     </div>
   );

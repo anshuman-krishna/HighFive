@@ -46,7 +46,7 @@ function GoalsInner() {
   return (
     <div className="container-page flex flex-col gap-10 py-10 md:py-14">
       <header className="flex max-w-2xl flex-col gap-3">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">
+        <p className="text-xs font-semibold text-ink-faint">
           {welcome ? `account ready · hi ${session?.account.display_name.toLowerCase()}` : plan ? "edit plan" : "learning plan"}
         </p>
         <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">

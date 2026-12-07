@@ -42,7 +42,7 @@ function Hero({ stats }: { stats: { total_sessions: number; cards_seen: number }
       <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-accent-mint/40 blur-3xl" />
 
       <div className="relative flex flex-col gap-4">
-        <p className="font-mono text-xs tracking-widest text-ink-faint">study · no camera needed</p>
+        <p className="text-xs font-semibold text-ink-faint">study · no camera needed</p>
         <h1 className="font-display text-4xl font-bold leading-[1.05] md:text-5xl">
           learn signs anywhere.
         </h1>
@@ -78,7 +78,7 @@ function Hero({ stats }: { stats: { total_sessions: number; cards_seen: number }
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">{label}</dt>
+      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
       <dd className="font-display text-xl font-bold tracking-tight">{value}</dd>
     </div>
   );
@@ -88,7 +88,7 @@ function DeckGrid({ srs }: { srs: StudyState | null }) {
   return (
     <section className="flex flex-col gap-5">
       <div>
-        <p className="font-mono text-xs tracking-wide text-ink-faint">pick a deck</p>
+        <p className="text-xs font-semibold text-ink-faint">pick a deck</p>
         <h2 className="mt-1 font-display text-2xl font-bold md:text-3xl">
           every sign in the library, sorted into decks
         </h2>
@@ -113,7 +113,7 @@ function DeckTile({ deck, srs }: { deck: StudyDeck; srs: StudyState | null }) {
   return (
     <Link
       href={`/study/${deck.id}`}
-      className="group relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-ink/10 bg-white p-7 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lifted"
+      className="group relative flex flex-col gap-4 overflow-hidden hf-panel p-7 transition duration-300 hover:-translate-y-1 hover:shadow-lifted"
     >
       <span
         className={`absolute -right-8 -top-8 h-28 w-28 rounded-full ${deck.accent} opacity-30 blur-2xl transition duration-500 group-hover:opacity-60`}
@@ -176,9 +176,8 @@ function HowItWorks() {
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-ink/10 bg-surface-muted p-8 md:p-12">
-      <div className="absolute inset-0 bg-soft-grid bg-grid-md opacity-30" />
       <div className="relative">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">how study mode works</p>
+        <p className="text-xs font-semibold text-ink-faint">how study mode works</p>
         <h2 className="mt-1 font-display text-2xl font-bold md:text-3xl">
           memorize first, sign later
         </h2>
@@ -186,7 +185,7 @@ function HowItWorks() {
           {steps.map((s) => (
             <div
               key={s.label}
-              className="relative flex flex-col gap-2 rounded-3xl border border-ink/10 bg-white p-6 shadow-soft"
+              className="relative flex flex-col gap-2 hf-panel p-6"
             >
               <div className="flex items-center gap-3">
                 <span

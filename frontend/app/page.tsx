@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/Button";
 import { GestureDeck } from "@/components/GestureDeck";
 import { SignMarquee } from "@/components/SignMarquee";
+import { NightStage } from "@/components/depth/NightStage";
 import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
 import { GESTURE_LIST } from "@/modules/mirror/gestures";
 import { TWO_HAND_LIST } from "@/modules/mirror/signs";
@@ -123,9 +124,9 @@ const FEATURES: {
 }[] = [
   {
     icon: "lessons",
-    title: "guided lessons",
+    title: "a path to follow",
     description:
-      "tiny conversations, one sign at a time. stuck? the demo slows down and a guide hand shows you the shape.",
+      "seven units laid out like a road you can travel. checkpoints, side roads, and a surprise for hiffy at every milestone.",
     href: "/learn",
     color: "bg-accent-peach",
     tile: "from-accent-peach/60 to-white",
@@ -134,7 +135,7 @@ const FEATURES: {
     icon: "mirror",
     title: "practice any sign",
     description:
-      "pick a sign, hold it up, and watch your hand turn green when it's right. left hand, right hand or both.",
+      "hold a sign up, fill the ring to lock it in, and collect it as a sticker. left hand, right hand or both.",
     href: "/mirror",
     color: "bg-brand-500",
     tile: "from-brand-100 to-white",
@@ -285,13 +286,13 @@ const STEPS = [
     title: "try it",
     detail:
       "hold your hands up to the camera. each finger lights up green when it's in the right place.",
-    accent: "bg-brand-500 text-white",
+    accent: "bg-brand-500 text-ink",
   },
   {
     num: "3",
     title: "keep going",
     detail:
-      "streaks, levels and a buddy who dances when you get it right. a few minutes a day adds up fast.",
+      "daily quests, stars, a sticker book and a buddy who dances when you get it right. a few minutes a day adds up fast.",
     accent: "bg-accent-mint",
   },
 ] as const;
@@ -308,7 +309,7 @@ function HowItWorks() {
           {STEPS.map((s, i) => (
             <div
               key={s.num}
-              className="relative flex flex-col gap-3 rounded-3xl border border-ink/10 bg-white p-7 shadow-soft"
+              className="relative flex flex-col gap-3 hf-panel p-7"
             >
               <div className="flex items-center gap-3">
                 <span
@@ -410,35 +411,28 @@ function AudienceCard({
 
 function CallToAction() {
   return (
-    <section className="relative overflow-hidden bg-ink py-24 text-white">
-      <div className="absolute inset-0 bg-brand-mesh opacity-25" />
+    <section className="relative isolate overflow-hidden py-28 text-white md:py-36">
+      <NightStage />
       <div className="container-page relative flex flex-col items-center gap-6 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">
+        <div className="relative mb-2">
+          <div className="absolute inset-x-2 -bottom-3 h-5 rounded-[50%] bg-brand-500/40 blur-xl" aria-hidden />
+          <BuddyFigure size={104} act="dance" face="happy" className="relative" />
+        </div>
+        <p className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-white/75 backdrop-blur">
           your camera · your pace · your hands
         </p>
-        <h2 className="max-w-2xl font-display text-4xl font-bold leading-[1.05] md:text-6xl">
-          ready to start{" "}
-          <span className="text-rainbow">signing</span>?
+        <h2 className="max-w-3xl font-display text-4xl font-bold leading-[1.02] md:text-7xl">
+          ready to start <span className="hf-night-word">signing</span>?
         </h2>
-        <p className="max-w-md text-lg text-white/60">
-          no account, no download. open your camera and go.
+        <p className="max-w-md text-lg text-white/65">
+          no account, no download. open your camera and go. hiffy&apos;s already warming up.
         </p>
-        <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <Button
-            as={Link}
-            href="/learn"
-            variant="accent"
-            size="lg"
-          >
-            start learning
+        <div className="mt-3 flex flex-wrap justify-center gap-4">
+          <Button as={Link} href="/learn" variant="primary" size="lg">
+            open my path
             <Arrow />
           </Button>
-          <Button
-            as={Link}
-            href="/live"
-            size="lg"
-            className="border-white/30 bg-white/10 text-white hover:bg-white/20 shadow-none"
-          >
+          <Button as={Link} href="/live" variant="dark" size="lg" className="ring-1 ring-white/15">
             try live mode
           </Button>
         </div>

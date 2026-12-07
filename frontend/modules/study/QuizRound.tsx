@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { useJourney } from "@/lib/journey";
 import { useAppStore } from "@/lib/store";
+import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
 import { recordStudySession } from "@/services/api";
 import { HandDiagram } from "./HandDiagram";
 import { displayTerm } from "./StudyCard";
@@ -42,6 +44,11 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
   const [score, setScore] = useState(0);
   const [missed, setMissed] = useState<StudyCardData[]>([]);
   const [finished, setFinished] = useState(false);
+  // a little arcade on top: answers in a row multiply the points
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [results, setResults] = useState<boolean[]>([]);
 
   const startRound = useCallback(() => {
     const state = loadStudyState(profileId);
@@ -64,6 +71,10 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
     setScore(0);
     setMissed([]);
     setFinished(false);
+    setCombo(0);
+    setBestCombo(0);
+    setPoints(0);
+    setResults([]);
   }, [deck, profileId]);
 
   useEffect(() => {
@@ -90,14 +101,30 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
 
   if (finished) {
     const pct = Math.round((score / questions.length) * 100);
+    const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
     return (
-      <div className="flex flex-col items-center gap-5 rounded-3xl border border-ink/10 bg-white p-8 text-center shadow-soft">
-        <span className="text-5xl" aria-hidden>
-          {pct >= 80 ? "🎉" : pct >= 50 ? "💪" : "🌱"}
-        </span>
+      <div className="hf-panel flex flex-col items-center gap-5 overflow-hidden p-8 text-center">
+        <BuddyFigure size={110} act={stars >= 2 ? "dance" : stars === 1 ? "clap" : "wave"} face={stars ? "happy" : "open"} />
+        <p className="text-4xl tracking-widest" aria-label={`${stars} of 3 stars`}>
+          {[1, 2, 3].map((i) => (
+            <span key={i} className={`hf-star-in inline-block ${i <= stars ? "text-[#ffc941]" : "text-ink/10"}`} style={{ animationDelay: `${i * 140}ms` }}>
+              ★
+            </span>
+          ))}
+        </p>
         <h2 className="font-display text-3xl font-bold">
-          {score} / {questions.length}
+          {score} of {questions.length} right
         </h2>
+        <dl className="grid w-full max-w-sm grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-surface-muted/80 p-3">
+            <dd className="font-display text-2xl font-bold">{points}</dd>
+            <dt className="text-xs text-ink-faint">points</dt>
+          </div>
+          <div className="rounded-2xl bg-surface-muted/80 p-3">
+            <dd className="font-display text-2xl font-bold">×{bestCombo}</dd>
+            <dt className="text-xs text-ink-faint">best combo</dt>
+          </div>
+        </dl>
         <p className="text-sm text-ink-soft">
           {pct >= 80
             ? "strong round. these cards are settling in."
@@ -132,7 +159,13 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
     gradeCard(profileId, q.card.id, correct ? "good" : "again");
     if (correct) setScore((s) => s + 1);
     else setMissed((m) => [...m, q.card]);
+    const nextCombo = correct ? combo + 1 : 0;
+    setCombo(nextCombo);
+    setBestCombo((b) => Math.max(b, nextCombo));
+    if (correct) setPoints((p) => p + 10 * Math.min(3, nextCombo));
+    setResults((r) => [...r, correct]);
     useAppStore.getState().setMascotMood(correct ? "happy" : "encouraging");
+    if (correct) useJourney.getState().bump("quiz5");
   };
 
   const next = () => {
@@ -158,17 +191,39 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-xs tracking-widest text-ink-faint">
-          question {index + 1} / {questions.length}
-        </span>
-        <span className="pill bg-surface-muted text-ink-soft">score {score}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ol className="flex items-center gap-1.5" aria-label={`question ${index + 1} of ${questions.length}`}>
+          {questions.map((_, i) => (
+            <li
+              key={i}
+              className={`h-2.5 rounded-full transition-all ${
+                i < results.length
+                  ? results[i]
+                    ? "w-2.5 bg-accent-mint"
+                    : "w-2.5 bg-[#ff8fa3]"
+                  : i === index
+                    ? "w-6 bg-ink"
+                    : "w-2.5 bg-ink/10"
+              }`}
+            />
+          ))}
+        </ol>
+        <div className="flex items-center gap-2">
+          {combo >= 2 && (
+            <span key={combo} className="hf-combo text-xs">
+              ×{Math.min(3, combo)} combo
+            </span>
+          )}
+          <span className="rounded-full bg-white px-3 py-1 text-sm font-bold tabular-nums shadow-soft ring-1 ring-ink/5">
+            {points} pts
+          </span>
+        </div>
       </div>
 
       {q.direction === "sign-to-term" ? (
         <>
           <div className={`flex flex-col items-center gap-2 rounded-3xl border p-6 shadow-soft transition ${promptTint}`}>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+            <span className="text-[11px] font-semibold text-ink-faint">
               which sign is this?
             </span>
             <HandDiagram gestureId={q.card.id} className="h-44 w-44" />
@@ -190,7 +245,7 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
       ) : (
         <>
           <div className={`flex flex-col items-center gap-2 rounded-3xl border p-6 shadow-soft transition ${promptTint}`}>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+            <span className="text-[11px] font-semibold text-ink-faint">
               pick the matching hand shape
             </span>
             <span className="text-4xl" aria-hidden>

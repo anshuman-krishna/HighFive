@@ -56,7 +56,7 @@ export function GestureDeck() {
 function DeckCard({ item, featured }: { item: DeckItem; featured: boolean }) {
   return (
     <div
-      className={`relative flex w-full items-center gap-4 rounded-3xl border border-ink/10 bg-white p-5 shadow-lifted ${
+      className={`relative flex w-full items-center gap-4 hf-panel p-5 shadow-lifted ${
         featured ? "ring-2 ring-brand-500/25" : ""
       }`}
     >
@@ -64,7 +64,7 @@ function DeckCard({ item, featured }: { item: DeckItem; featured: boolean }) {
         <HandGlyph glyph={item.glyph} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+        <p className="text-[11px] font-semibold text-ink-faint">
           now signing
         </p>
         <p className="mt-1 truncate font-display text-2xl font-bold">

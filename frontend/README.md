@@ -27,11 +27,11 @@ npm run build       # production build
 ```
 app/         one folder per route: learn, mirror, live, alphabet, study,
              play, flashcards, family, educator, create-routine,
-             login, goals, progress
+             login, goals, progress, stickers
 components/  shared primitives (Button, Card, NetworkIndicator, ...) and
              form/ (slider, counter, choice cards, weekday picker, ...)
 modules/     feature-scoped code (mirror, live, learning, games, study,
-             gamification, educator, profile, ...)
+             gamification, educator, profile, path, buddy, ...)
 hooks/       shared hooks
 lib/         zustand store, types, devlog
 services/    api client, http retry layer, localStorage cache + queue
@@ -75,3 +75,24 @@ public/      pwa manifest, service worker, icons
   point at elements by their `data-tour` attribute.
 - `next.config.mjs` sets the content security policy. the hand tracker
   needs `cdn.jsdelivr.net` (wasm) and `storage.googleapis.com` (model).
+- the learning path lives in `modules/path/`. `curriculum.ts` lists the
+  units, their lessons in order, side roads and the accessory each
+  milestone unlocks; `buildPath` turns that plus the finished lessons into
+  stops. `PathWorld.tsx` draws it as a tilted 3d plane you travel with the
+  wheel, drag, arrow keys or the unit rail. the backend keeps a copy of the
+  order in `services/curriculum.py`, and
+  `backend/tests/services/test_curriculum.py` fails if the two drift.
+- stars, daily quests and what hiffy is wearing live in `lib/journey.ts`
+  (localStorage, per profile). a sign earns 1 star for any clean hold, 2
+  at 80% and 3 at 92%; the server's `sign_best` tops up what this device
+  remembers. quests are picked from the date, so everyone gets the same
+  three each day.
+- practice locks a sign in when the ring fills (`modules/mirror/useLockIn.ts`);
+  quick lock-ins in a row build a combo. quizzes keep their own combo and
+  points in `modules/study/QuizRound.tsx`.
+- buttons are keycaps: `components/Button.tsx` maps variants to the
+  `.hf-key-*` classes in `globals.css`. raised surfaces use `.hf-panel`.
+- the background room (`components/AmbientBackdrop.tsx`) and the night
+  scenes (`components/depth/NightStage.tsx`) are plain css 3d. pieces that
+  would land behind text fade out, and everything holds still under
+  reduced motion.

@@ -26,8 +26,8 @@ export function StudyCard({ card, flipped, onFlip }: Props) {
           flipped ? "[transform:rotateY(180deg)]" : ""
         }`}
       >
-        <div className="absolute inset-0 flex flex-col items-center justify-between rounded-3xl border border-ink/10 bg-white p-6 shadow-soft [backface-visibility:hidden]">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+        <div className="absolute inset-0 flex flex-col items-center justify-between rounded-[1.75rem] border border-white bg-gradient-to-b from-white to-[#fbf9ff] p-6 shadow-depth [backface-visibility:hidden]">
+          <span className="text-[11px] font-semibold text-ink-faint">
             what sign is this?
           </span>
           <HandDiagram

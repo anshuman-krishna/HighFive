@@ -16,8 +16,8 @@ const STEPS: Step[] = [
   },
   {
     target: "nav-learn",
-    title: "lessons",
-    body: "short, guided conversations. sign one step at a time and i'll cheer you on.",
+    title: "your path",
+    body: "lessons laid out like a road, unit by unit. scroll along it to see what's coming, and there's a surprise for me at every milestone.",
   },
   {
     target: "nav-alphabet",
@@ -27,7 +27,7 @@ const STEPS: Step[] = [
   {
     target: "nav-mirror",
     title: "practice",
-    body: "pick any sign and watch your hand turn green when you've got it. use one hand or both.",
+    body: "pick any sign and hold it up. fill the ring to lock it in and earn stars. use one hand or both.",
   },
   {
     target: "nav-live",
@@ -193,7 +193,7 @@ export function Tour({ onClose, onStep }: { onClose: () => void; onStep?: (point
             <button
               type="button"
               onClick={() => (last ? onClose() : setIndex((i) => i + 1))}
-              className="rounded-lg bg-brand-500 px-3 py-1 text-xs font-medium text-white hover:bg-brand-600"
+              className="rounded-lg bg-ink px-3 py-1 text-xs font-medium text-white hover:bg-ink/85"
             >
               {last ? "let's go" : "next"}
             </button>

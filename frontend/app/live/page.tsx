@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/Button";
+import { NightStage } from "@/components/depth/NightStage";
 import { HandModePicker } from "@/components/HandModePicker";
 import { useHandMode } from "@/lib/hand-mode";
 import { useCamera } from "@/modules/camera/useCamera";
@@ -36,7 +37,8 @@ export default function LivePage() {
   const phraseText = builder.phrase.map((g) => signTitle(g)).join("  ");
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col bg-ink text-white">
+    <div className="relative isolate flex min-h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-[#15122b] text-white">
+      <NightStage pieces={cameraState === "live" ? "none" : "all"} />
       <div className="relative flex flex-1 flex-col">
         <video
           ref={videoRef}
@@ -77,7 +79,7 @@ export default function LivePage() {
           {cameraState === "live" && (
             <>
               <div className="flex flex-col items-center gap-2">
-                <p className="text-xs uppercase tracking-widest text-white/40">
+                <p className="text-xs font-semibold text-white/40">
                   {detector.frame.wrongHand
                     ? `watching your ${handMode} hand only`
                     : hasHand
@@ -102,7 +104,7 @@ export default function LivePage() {
               </div>
 
               <div className="w-full max-w-3xl rounded-2xl bg-white/5 px-6 py-4 backdrop-blur-sm">
-                <p className="text-xs uppercase tracking-widest text-white/30">phrase</p>
+                <p className="text-xs font-semibold text-white/30">phrase</p>
                 <p className="mt-2 min-h-[2rem] font-display text-2xl font-medium md:text-3xl">
                   {phraseText || "start signing to build a sentence…"}
                 </p>

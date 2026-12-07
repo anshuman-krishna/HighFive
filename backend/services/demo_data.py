@@ -40,16 +40,16 @@ class _Learner:
     skill: float  # starting accuracy
     growth: float  # accuracy gained across the whole history
     weak_finger: str
-    short_routines: bool  # younger learners stick to shorter routines
+    reach: int  # how many lessons along the path they've got to
 
 
 _LEARNERS: tuple[_Learner, ...] = (
-    _Learner("profile-parent-1", 26, 6, 0.3, 0.6, 0.18, "ring", False),
-    _Learner("profile-alex", 14, 4, 0.25, 0.55, 0.2, "pinky", True),
-    _Learner("profile-sam", 33, 12, 0.15, 0.66, 0.2, "thumb", False),
-    _Learner("profile-mia", 9, 2, 0.35, 0.5, 0.16, "ring", True),
-    _Learner("profile-noah", 20, 0, 0.3, 0.6, 0.14, "middle", False),
-    _Learner("profile-ava", 6, 5, 0.0, 0.52, 0.12, "pinky", True),
+    _Learner("profile-parent-1", 26, 6, 0.3, 0.6, 0.18, "ring", 15),
+    _Learner("profile-alex", 14, 4, 0.25, 0.55, 0.2, "pinky", 9),
+    _Learner("profile-sam", 33, 12, 0.15, 0.66, 0.2, "thumb", 27),
+    _Learner("profile-mia", 9, 2, 0.35, 0.5, 0.16, "ring", 4),
+    _Learner("profile-noah", 20, 0, 0.3, 0.6, 0.14, "middle", 11),
+    _Learner("profile-ava", 6, 5, 0.0, 0.52, 0.12, "pinky", 2),
 )
 
 
@@ -75,16 +75,34 @@ def _active_days(learner: _Learner, rng: random.Random, today: date) -> list[dat
     return days
 
 
+def _checkpoint_steps(unit_lessons: tuple[str, ...], by_id: dict) -> list[str]:
+    """five signs from across a unit, matching how the site builds its checkpoints"""
+    signs: list[str] = []
+    for lesson in unit_lessons:
+        for step in by_id[lesson].steps if lesson in by_id else ():
+            if step.gesture_id not in signs:
+                signs.append(step.gesture_id)
+    count = min(5, len(signs))
+    picks: list[str] = []
+    for i in range(count):
+        sign = signs[(i * len(signs)) // count]
+        if sign not in picks:
+            picks.append(sign)
+    return picks
+
+
 def seed_progress(service: ProgressService, *, now: datetime | None = None) -> None:
+    from services.curriculum import PATH_ORDER, PATH_UNITS, checkpoint_id
     from services.routine_service import _SEED as routine_seed
 
     now = now or datetime.now(timezone.utc)
     today = now.date()
     rng = random.Random(_RNG_SEED)
-    multi_step = [r for r in routine_seed if len(r.steps) >= 2]
-    short = [r for r in multi_step if len(r.steps) <= 3] or multi_step
-    if not multi_step:
+    by_id = {r.id: r for r in routine_seed}
+    path = [by_id[i] for i in PATH_ORDER if i in by_id]
+    if not path:
         return
+    unit_end = {lessons[-1]: (unit_id, lessons) for unit_id, lessons in PATH_UNITS}
 
     for learner in _LEARNERS:
         days = _active_days(learner, rng, today)
@@ -92,15 +110,50 @@ def seed_progress(service: ProgressService, *, now: datetime | None = None) -> N
             continue
         first = days[0]
         span = max((today - first).days, 1)
-        pool = short if learner.short_routines else multi_step
         weak_joints = _FINGER_JOINTS[learner.weak_finger]
+        frontier = 0  # the next lesson along the path they haven't finished
+        reach = min(learner.reach, len(path))
 
-        for day in days:
+        def play(routine_id: str, gesture_ids: list[str], when: datetime, frac: float) -> bool:
+            all_good = True
+            last = len(gesture_ids) - 1
+            for i, gesture_id in enumerate(gesture_ids):
+                accuracy = learner.skill + learner.growth * frac - _difficulty(gesture_id)
+                accuracy = round(min(0.99, max(0.28, accuracy + rng.gauss(0, 0.09))), 4)
+                succeeded = accuracy >= 0.5
+                all_good = all_good and succeeded
+                if accuracy >= 0.9:
+                    incorrect: list[int] = []
+                else:
+                    misses = rng.randint(1, 3)
+                    picks = set(rng.sample(weak_joints, min(misses, len(weak_joints))))
+                    if rng.random() < 0.4:
+                        picks.add(rng.randint(1, 20))
+                    incorrect = sorted(picks)
+                band = "correct" if accuracy >= 0.85 else "partial" if succeeded else "incorrect"
+                _record(
+                    service,
+                    profile_id=learner.profile_id,
+                    routine_id=routine_id,
+                    gesture_id=gesture_id,
+                    accuracy=accuracy,
+                    band=band,
+                    attempts=1 if accuracy >= 0.8 else rng.randint(2, 4),
+                    succeeded=succeeded,
+                    incorrect=incorrect,
+                    when=when + timedelta(seconds=40 * i),
+                    completed_routine=(i == last and all_good),
+                )
+            return all_good
+
+        for d, day in enumerate(days):
             frac = (day - first).days / span
             sessions = rng.randint(1, 3)
             hour = rng.randint(7, 19)
+            # spread the remaining lessons over the remaining days so everyone
+            # ends up roughly where their reach says
+            behind = frontier < reach * (d + 1) / len(days)
             for session in range(sessions):
-                routine = rng.choice(pool)
                 minute = rng.randint(0, 59)
                 when = datetime(
                     day.year, day.month, day.day, min(hour + session * 2, 22), minute,
@@ -108,37 +161,30 @@ def seed_progress(service: ProgressService, *, now: datetime | None = None) -> N
                 )
                 if when > now:
                     when = now - timedelta(minutes=rng.randint(5, 90) * (sessions - session))
-                all_good = True
-                last = len(routine.steps) - 1
-                for i, step in enumerate(routine.steps):
-                    accuracy = learner.skill + learner.growth * frac - _difficulty(step.gesture_id)
-                    accuracy = round(min(0.99, max(0.28, accuracy + rng.gauss(0, 0.09))), 4)
-                    succeeded = accuracy >= 0.5
-                    all_good = all_good and succeeded
-                    if accuracy >= 0.9:
-                        incorrect: list[int] = []
-                    else:
-                        misses = rng.randint(1, 3)
-                        picks = set(rng.sample(weak_joints, min(misses, len(weak_joints))))
-                        if rng.random() < 0.4:
-                            picks.add(rng.randint(1, 20))
-                        incorrect = sorted(picks)
-                    band = (
-                        "correct" if accuracy >= 0.85 else "partial" if succeeded else "incorrect"
-                    )
-                    _record(
-                        service,
-                        profile_id=learner.profile_id,
-                        routine_id=routine.id,
-                        gesture_id=step.gesture_id,
-                        accuracy=accuracy,
-                        band=band,
-                        attempts=1 if accuracy >= 0.8 else rng.randint(2, 4),
-                        succeeded=succeeded,
-                        incorrect=incorrect,
-                        when=when + timedelta(seconds=40 * i),
-                        completed_routine=(i == last and all_good),
-                    )
+                if frontier < reach and (behind or rng.random() < 0.45):
+                    lesson = path[frontier]
+                    if play(lesson.id, [s.gesture_id for s in lesson.steps], when, frac):
+                        frontier += 1
+                        behind = frontier < reach * (d + 1) / len(days)
+                        finished = unit_end.get(lesson.id)
+                        if finished and frontier <= reach:
+                            unit_id, lessons = finished
+                            # checkpoints get a few goes, like a learner would give them
+                            for attempt in range(4):
+                                if play(
+                                    checkpoint_id(unit_id),
+                                    _checkpoint_steps(lessons, by_id),
+                                    when + timedelta(minutes=6 + attempt * 3),
+                                    max(frac, 0.6),
+                                ):
+                                    break
+                elif frontier > 0:
+                    review = path[rng.randrange(frontier)]
+                    play(review.id, [s.gesture_id for s in review.steps], when, frac)
+                else:
+                    lesson = path[0]
+                    if play(lesson.id, [s.gesture_id for s in lesson.steps], when, frac):
+                        frontier = 1
 
 
 def _record(service: ProgressService, **kw) -> None:

@@ -72,6 +72,10 @@ export function localProgressResult(
       payload.completedRoutine && !base.routines_completed.includes(payload.routineId)
         ? [...base.routines_completed, payload.routineId]
         : base.routines_completed,
+    sign_best:
+      payload.succeeded
+        ? { ...(base.sign_best ?? {}), [payload.gestureId]: Math.max(base.sign_best?.[payload.gestureId] ?? 0, payload.accuracy) }
+        : base.sign_best,
     current_streak: streak,
     streak_days: streak,
     longest_streak: Math.max(base.longest_streak, streak),

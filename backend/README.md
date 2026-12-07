@@ -96,6 +96,12 @@ profiles, progress, plans and study sessions are seeded from
 seeds and anchored to today, so streaks and "this week" charts always look
 current. in read-only mode it is regenerated when the date changes.
 
+each learner walks the learning path (`services/curriculum.py`) up to a
+set number of lessons, in order, playing a unit's checkpoint when they
+finish it, so the path on the site lines up with the history.
+`/progress/{id}/summary` also returns `sign_best`, the best accuracy per
+sign, which the site turns into stars.
+
 ## structure
 
 ```

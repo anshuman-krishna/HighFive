@@ -420,7 +420,7 @@ export function PlanForm({ profileId, ownerName, existing, currentAccuracy, onSa
               />
             </Field>
 
-            <div className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-white p-5">
+            <div className="flex flex-col gap-4 hf-panel p-5">
               <Switch
                 id="plan-reminder-toggle"
                 checked={reminderOn}

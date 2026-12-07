@@ -48,6 +48,8 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
     const lead = referenceFor(gestureId);
     const base = baseReferenceFor(gestureId);
     const span = (base ? 0.18 : 0.22) * canvas.height;
+    // the hand breathes between mostly-formed and fully-formed, it never shrinks to a dot
+    const grow = 0.7 + 0.3 * phase;
 
     // two-hand signs: the lead hand on the right of the picture, its partner
     // mirrored on the left, the way you'd see a teacher facing you
@@ -55,15 +57,17 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
       const anchor = { x: anchorX, y: 0.74 };
       const project = (i: number) => {
         const target = reference[i];
-        const localX = target.x * phase * (span / canvas.width) * (mirror ? -1 : 1);
-        const localY = target.y * phase * (span / canvas.width);
+        const localX = target.x * grow * (span / canvas.width) * (mirror ? -1 : 1);
+        const localY = target.y * grow * (span / canvas.width);
         return {
           x: (1 - (anchor.x + localX)) * canvas.width,
           y: (anchor.y + localY) * canvas.height,
         };
       };
       ctx.strokeStyle = `rgba(255,255,255,${0.92 * alpha})`;
-      ctx.lineWidth = 3;
+      ctx.shadowColor = "rgba(255, 150, 112, 0.6)";
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 3.5;
       ctx.lineCap = "round";
       ctx.beginPath();
       for (const [a, b] of HAND_CONNECTIONS) {
@@ -91,12 +95,12 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
   }, [phase, gestureId]);
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700">
+    <div className="hf-demo-stage relative aspect-video w-full overflow-hidden rounded-[1.75rem]">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      <div className="absolute left-3 top-3 rounded-full bg-black/25 px-3 py-1 text-xs text-white">
+      <div className="absolute left-3 top-3 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur">
         watch · {title}
       </div>
-      <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-accent-lilac/30 blur-2xl" aria-hidden />
+      <div className="pointer-events-none absolute -bottom-12 left-1/2 h-24 w-2/3 -translate-x-1/2 rounded-[50%] bg-brand-500/30 blur-2xl" aria-hidden />
     </div>
   );
 }

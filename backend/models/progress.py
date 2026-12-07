@@ -42,6 +42,7 @@ class ProgressSummary(BaseModel):
     avg_accuracy: float
     best_accuracy: float
     routines_completed: list[str]
+    sign_best: dict[str, float] = Field(default_factory=dict)
 
     current_streak: int = 0
     longest_streak: int = 0

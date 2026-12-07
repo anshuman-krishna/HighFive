@@ -148,13 +148,13 @@ function Hero({ entry }: { entry: AlphabetEntry }) {
       <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-accent-mint/40 blur-3xl" />
 
       <div className="relative flex flex-wrap items-center gap-8">
-        <div className="grid h-32 w-32 shrink-0 place-items-center rounded-3xl border border-ink/10 bg-white/70 shadow-soft backdrop-blur-sm md:h-40 md:w-40">
+        <div className="grid h-32 w-32 shrink-0 place-items-center hf-panel-sm md:h-40 md:w-40">
           <span className="font-display text-6xl font-bold leading-none md:text-8xl">
             {entry.letter.toUpperCase()}
           </span>
         </div>
         <div className="min-w-0 max-w-xl flex-1">
-          <p className="font-mono text-xs tracking-widest text-ink-faint">letter · asl fingerspelling</p>
+          <p className="text-xs font-semibold text-ink-faint">letter · asl fingerspelling</p>
           <h1 className="mt-1 font-display text-3xl font-bold leading-tight md:text-5xl">
             sign &lsquo;{entry.letter}&rsquo;, then build words from it
           </h1>
@@ -167,8 +167,8 @@ function Hero({ entry }: { entry: AlphabetEntry }) {
 
 function ShapeCard({ entry }: { entry: AlphabetEntry }) {
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
-      <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">how to make it</p>
+    <div className="hf-panel p-6">
+      <p className="text-xs font-semibold text-ink-faint">how to make it</p>
       <h2 className="mt-2 font-display text-2xl font-semibold">letter {entry.letter}</h2>
       <p className="mt-3 text-ink-soft">{entry.hint}</p>
 
@@ -205,7 +205,7 @@ function WordPicker({
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-xs tracking-wide text-ink-faint">make words with &lsquo;{entry.letter}&rsquo;</p>
+          <p className="text-xs font-semibold text-ink-faint">make words with &lsquo;{entry.letter}&rsquo;</p>
           <h2 className="mt-1 font-display text-2xl font-bold">spell-along practice</h2>
           <p className="mt-1 max-w-xl text-sm text-ink-soft">
             pick a word, we&apos;ll walk you through each letter in order. the camera below stays the
@@ -229,11 +229,11 @@ function WordPicker({
               onClick={() => onPick(word)}
               className={`group inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-soft transition ${
                 selected
-                  ? "border-brand-500 bg-brand-500 text-white"
+                  ? "border-brand-500 bg-brand-500 text-ink"
                   : "border-ink/10 bg-white text-ink hover:-translate-y-0.5 hover:border-ink/40"
               }`}
             >
-              <span className={`font-mono text-[10px] uppercase tracking-widest ${selected ? "text-white/70" : "text-ink-faint"}`}>
+              <span className={`text-[11px] font-semibold ${selected ? "text-white/70" : "text-ink-faint"}`}>
                 spell
               </span>
               <span className="font-display text-base">{word}</span>
@@ -260,7 +260,7 @@ function LetterNav({ prev, next }: { prev: AlphabetEntry | null; next: AlphabetE
             {prev.letter.toUpperCase()}
           </span>
           <span className="flex flex-col text-left">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">previous</span>
+            <span className="text-[11px] font-semibold text-ink-faint">previous</span>
             <span className="font-display text-sm font-semibold">letter {prev.letter}</span>
           </span>
         </Link>
@@ -273,7 +273,7 @@ function LetterNav({ prev, next }: { prev: AlphabetEntry | null; next: AlphabetE
           className="group inline-flex items-center gap-3 rounded-2xl border border-ink/10 bg-white px-4 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-ink/40"
         >
           <span className="flex flex-col text-right">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">next</span>
+            <span className="text-[11px] font-semibold text-ink-faint">next</span>
             <span className="font-display text-sm font-semibold">letter {next.letter}</span>
           </span>
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-surface-muted font-display text-lg font-bold">

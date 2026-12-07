@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useJourney } from "@/lib/journey";
 import { useAppStore } from "@/lib/store";
 import { SUCCESS_ACCURACY_FLOOR } from "@/modules/learning/adaptive";
 import type { CompareResult } from "@/modules/mirror/comparator";
@@ -127,7 +128,9 @@ export function useSimonSays() {
     timeoutRef.current = setTimeout(beginRound, INTERLUDE_MS);
   }
 
-  function clearRound() {
+  function clearRound(accuracy = SUCCESS_ACCURACY_FLOOR) {
+    if (targetRef.current) useJourney.getState().recordWin(targetRef.current.id, accuracy);
+    useJourney.getState().bump("simon3");
     if (intervalRef.current != null) clearInterval(intervalRef.current);
     intervalRef.current = null;
     const left = Math.max(deadlineRef.current - Date.now(), 0);
@@ -172,7 +175,7 @@ export function useSimonSays() {
     }
     const passed = result.accuracy >= SUCCESS_ACCURACY_FLOOR;
     holdRef.current = passed ? holdRef.current + 1 : 0;
-    if (holdRef.current >= HOLD_SAMPLES) clearRound();
+    if (holdRef.current >= HOLD_SAMPLES) clearRound(result.accuracy);
   }, []);
 
   return {

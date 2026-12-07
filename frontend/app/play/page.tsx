@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/Button";
+import { NightStage } from "@/components/depth/NightStage";
 import { HandModePicker } from "@/components/HandModePicker";
 import { useHandMode } from "@/lib/hand-mode";
 import { useCamera } from "@/modules/camera/useCamera";
@@ -35,8 +36,9 @@ export default function PlayPage() {
   const fraction = game.windowMs > 0 ? game.remainingMs / game.windowMs : 0;
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col bg-ink text-white">
-      <div className="relative flex-1">
+    <div className="relative isolate flex min-h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-[#15122b] text-white">
+      <NightStage pieces={cameraState === "live" ? "none" : "all"} />
+      <div className="relative flex flex-1 flex-col">
         <video
           ref={videoRef}
           playsInline
@@ -50,7 +52,7 @@ export default function PlayPage() {
           <SkeletonOverlay hands={toOverlayHands(tracker.frame.hands)} ignored={tracker.frame.ignored} />
         )}
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center gap-6 px-6">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10">
           {cameraState !== "live" && (
             <div className="flex flex-col items-center gap-4">
               <h1 className="font-display text-3xl font-bold">simon says</h1>
@@ -73,7 +75,7 @@ export default function PlayPage() {
           {cameraState === "live" && (
             <>
               {game.phase !== "idle" && (
-                <div className="flex items-center gap-5 font-mono text-xs uppercase tracking-widest text-white/50">
+                <div className="flex items-center gap-5 text-xs font-semibold text-white/50">
                   <span>round {game.round}</span>
                   <span className="text-white">{game.score} pts</span>
                   <span className="flex gap-1 text-sm">
@@ -98,7 +100,7 @@ export default function PlayPage() {
                     camera before time runs out.
                   </p>
                   {game.best > 0 && (
-                    <p className="font-mono text-xs uppercase tracking-widest text-white/40">
+                    <p className="text-xs font-semibold text-white/40">
                       best score · {game.best}
                     </p>
                   )}
@@ -110,7 +112,7 @@ export default function PlayPage() {
 
               {game.phase === "watch" && target && (
                 <div className="flex w-full max-w-md flex-col items-center gap-4">
-                  <p className="text-xs uppercase tracking-widest text-white/40">
+                  <p className="text-xs font-semibold text-white/40">
                     watch closely
                   </p>
                   <DemoLoop
@@ -123,7 +125,7 @@ export default function PlayPage() {
 
               {game.phase === "sign" && target && (
                 <div className="flex w-full max-w-md flex-col items-center gap-4">
-                  <p className="text-xs uppercase tracking-widest text-white/40">
+                  <p className="text-xs font-semibold text-white/40">
                     your turn, sign
                   </p>
                   <p className="font-display text-5xl font-bold tracking-tight md:text-6xl">
@@ -165,7 +167,7 @@ export default function PlayPage() {
 
               {game.phase === "over" && (
                 <div className="flex flex-col items-center gap-4">
-                  <p className="text-xs uppercase tracking-widest text-white/40">
+                  <p className="text-xs font-semibold text-white/40">
                     game over
                   </p>
                   <p className="font-display text-7xl font-bold">{game.score}</p>

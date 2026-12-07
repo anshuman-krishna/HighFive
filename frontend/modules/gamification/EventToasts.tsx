@@ -36,9 +36,9 @@ export function EventToasts() {
 function styleFor(kind: "xp" | "levelup" | "achievement" | "streak" | "profile" | "nudge"): string {
   switch (kind) {
     case "xp":
-      return "bg-brand-500/95 text-white";
+      return "bg-brand-500/95 text-ink";
     case "levelup":
-      return "bg-gradient-to-r from-brand-500 to-accent-lilac text-white";
+      return "bg-gradient-to-r from-brand-400 to-accent-sun text-ink";
     case "achievement":
       return "bg-accent-mint/95 text-ink";
     case "streak":

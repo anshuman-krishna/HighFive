@@ -12,8 +12,8 @@ export function RoutinePreview({ name, description, steps }: Props) {
   if (steps.length === 0) return null;
 
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
-      <p className="text-xs uppercase tracking-widest text-ink-faint">preview</p>
+    <div className="hf-panel p-6">
+      <p className="text-xs font-semibold text-ink-faint">preview</p>
       <h3 className="mt-2 font-display text-xl font-semibold">
         {name || "untitled routine"}
       </h3>

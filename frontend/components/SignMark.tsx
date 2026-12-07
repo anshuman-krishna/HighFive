@@ -33,7 +33,7 @@ export function SignMark({
         <line x1="26.5" y1="22" x2="26.5" y2="15" />
       </g>
       <rect x="5" y="22" width="23" height="3" rx="1.5" fill="#fbfaf7" />
-      <circle cx="17" cy="5" r="1.6" fill="#4b6eff" />
+      <circle cx="17" cy="5" r="1.6" fill="#ff7049" />
     </svg>
   );
 }

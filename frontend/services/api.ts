@@ -103,6 +103,8 @@ export type ProgressSummary = {
   avg_accuracy: number;
   best_accuracy: number;
   routines_completed: string[];
+  /** best clean accuracy per sign */
+  sign_best?: Record<string, number>;
   current_streak: number;
   longest_streak: number;
   last_active_date: string | null;
@@ -1081,7 +1083,7 @@ export const fallbackProfiles: Profile[] = [
   {
     id: "profile-parent-1",
     user_id: "user-home-1",
-    display_name: "parent",
+    display_name: "jordan",
     avatar: "brand",
     age_group: "adult",
     role: "parent",

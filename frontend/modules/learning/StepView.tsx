@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { NightStage } from "@/components/depth/NightStage";
 import { HandModePicker } from "@/components/HandModePicker";
 import { useHandMode } from "@/lib/hand-mode";
 import { CameraMessage } from "@/modules/camera/CameraMessage";
@@ -179,7 +180,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="flex flex-col gap-4">
-        <div className="rounded-3xl border border-ink/5 bg-white p-5 shadow-soft">
+        <div className="hf-panel p-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
               step {stepIndex + 1} of {routine.steps.length}
@@ -203,7 +204,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="relative overflow-hidden rounded-3xl border border-ink/5 bg-ink shadow-soft">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#15122b] shadow-lifted ring-1 ring-ink/10">
           <div className="relative aspect-video w-full">
             <video
               ref={videoRef}
@@ -228,8 +229,11 @@ export function StepView({ routine, onComplete, onExit }: Props) {
             )}
 
             {cameraState !== "live" && (
-              <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ink via-ink to-brand-700 text-white">
-                <CameraMessage state={cameraState} error={cameraError} idleHint="tap start practice when you're ready." />
+              <div className="absolute inset-0 grid place-items-center text-white">
+                <NightStage pieces="none" />
+                <div className="relative">
+                  <CameraMessage state={cameraState} error={cameraError} idleHint="tap start practice when you're ready." />
+                </div>
               </div>
             )}
 
@@ -263,7 +267,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
           {skipping && <SkipBanner />}
         </div>
 
-        <div className="rounded-3xl border border-ink/5 bg-white p-5 shadow-soft">
+        <div className="hf-panel p-5">
           <p className="text-xs font-semibold text-brand-700">coach</p>
           <p className="mt-1 font-display text-lg">{coach.headline}</p>
           {(coach.detail || detailedHint) && (
@@ -273,7 +277,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
           )}
         </div>
 
-        <div className="rounded-3xl border border-ink/10 bg-white/90 p-4 shadow-soft">
+        <div className="hf-panel p-4">
           <HandModePicker
             note={
               twoHands && handMode === "both"
@@ -333,14 +337,14 @@ function AdaptiveStrip({
     { label: "guide hand", active: fails >= GHOST_AT_FAILS },
   ];
   return (
-    <div className="rounded-3xl border border-ink/5 bg-surface-muted p-4">
+    <div className="hf-panel p-4">
       <p className="text-xs font-semibold text-ink-soft">helping out</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {items.map((item) => (
           <span
             key={item.label}
             className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-              item.active ? "bg-brand-500 text-white" : "bg-white text-ink-soft"
+              item.active ? "bg-brand-500 text-ink" : "bg-white text-ink-soft"
             }`}
           >
             {item.label}

@@ -36,7 +36,7 @@ export function Card<T extends ElementType = "div">(props: CardProps<T>) {
   const Component = (as ?? "div") as ElementType;
 
   const base =
-    "group relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-ink/5 bg-white p-6 shadow-soft transition";
+    "group relative flex flex-col gap-3 overflow-hidden hf-panel p-6 transition";
   const state = disabled
     ? "opacity-60 cursor-not-allowed"
     : "hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-16px_rgba(26,29,38,0.25)]";

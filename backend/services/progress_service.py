@@ -86,6 +86,8 @@ class ProgressService:
             lambda: deque(maxlen=per_profile_capacity)
         )
         self._completed_routines: dict[str, set[str]] = defaultdict(set)
+        # best clean accuracy per sign, which the site turns into stars
+        self._sign_best: dict[str, dict[str, float]] = defaultdict(dict)
         self._state: dict[str, ProfileState] = defaultdict(ProfileState)
         if seed_demo:
             self._seed_demo()
@@ -99,6 +101,7 @@ class ProgressService:
     def reset(self) -> None:
         self._logs.clear()
         self._completed_routines.clear()
+        self._sign_best.clear()
         self._state.clear()
 
     def record(
@@ -121,6 +124,8 @@ class ProgressService:
         self._bump_streak(state, today)
 
         if record.succeeded:
+            best = self._sign_best[record.profile_id]
+            best[record.gesture_id] = max(best.get(record.gesture_id, 0.0), round(record.accuracy, 4))
             self._award_xp_for_step(state, record)
             self._bump_daily_goal(state, today)
             if record.accuracy >= PERFECT_ACCURACY_THRESHOLD:
@@ -181,6 +186,7 @@ class ProgressService:
             avg_accuracy=avg_accuracy,
             best_accuracy=best,
             routines_completed=sorted(self._completed_routines.get(profile_id, set())),
+            sign_best=dict(self._sign_best.get(profile_id, {})),
             current_streak=streak,
             longest_streak=state.longest_streak,
             last_active_date=state.last_active_date,

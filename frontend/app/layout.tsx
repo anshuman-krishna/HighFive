@@ -121,6 +121,7 @@ function SiteFooter() {
           <Link href="/learn" className="hover:text-ink">lessons</Link>
           <Link href="/mirror" className="hover:text-ink">practice</Link>
           <Link href="/study" className="hover:text-ink">study without a camera</Link>
+          <Link href="/stickers" className="hover:text-ink">sticker book</Link>
           <Link href="/flashcards" className="hover:text-ink">printable flashcards</Link>
           <Link href="/login" className="hover:text-ink">sign in</Link>
         </nav>

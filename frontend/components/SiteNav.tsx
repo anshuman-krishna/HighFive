@@ -81,7 +81,7 @@ export function MobileNav() {
         <nav
           id="mobile-nav"
           aria-label="main"
-          className="hf-pop absolute inset-x-4 top-[calc(100%+8px)] z-40 grid grid-cols-2 gap-1.5 rounded-3xl border border-ink/10 bg-white/95 p-3 shadow-lifted backdrop-blur"
+          className="hf-pop absolute inset-x-4 top-[calc(100%+8px)] z-40 grid grid-cols-2 gap-1.5 hf-panel p-3 shadow-lifted backdrop-blur"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(pathname, item.href);

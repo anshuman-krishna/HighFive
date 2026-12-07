@@ -46,7 +46,7 @@ export default function FamilyPage() {
   return (
     <div className="container-page flex flex-col gap-8 py-12">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">family</p>
+        <p className="text-xs font-semibold text-ink-faint">family</p>
         <h1 className="font-display text-3xl font-bold md:text-4xl">
           everyone learning under one roof
         </h1>
@@ -123,7 +123,7 @@ function ProfileCard({
           <p className="truncate font-display text-lg font-semibold">
             {profile.display_name}
           </p>
-          <p className="text-xs uppercase tracking-widest text-ink-faint">
+          <p className="text-xs font-semibold text-ink-faint">
             {profile.role} · {profile.age_group}
           </p>
         </div>
@@ -171,7 +171,7 @@ function Stat({
         accent ? "bg-accent-peach/60" : "bg-surface-muted"
       }`}
     >
-      <dt className="text-[10px] uppercase tracking-widest text-ink-faint">{label}</dt>
+      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
       <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
     </div>
   );
@@ -183,7 +183,7 @@ function ProfileGridSkeleton() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="flex flex-col gap-4 rounded-2xl border border-ink/5 bg-white p-6 shadow-soft"
+          className="flex flex-col gap-4 hf-panel p-6"
         >
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-full bg-surface-muted" />

@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { Accessory } from "@/modules/path/curriculum";
 
 export type BuddyAct = "idle" | "wave" | "clap" | "jump" | "dance" | "sad" | "look" | "point";
 export type BuddyFace = "open" | "happy" | "sad";
@@ -8,13 +9,15 @@ type Props = {
   face?: BuddyFace;
   size?: number;
   className?: string;
+  /** something earned on the path */
+  wear?: Accessory | null;
 };
 
 /**
  * hiffy: a pebble-shaped buddy with a visor face, a glowing antenna bead and
  * two mitten hands, so it can sign (and high five) along with you.
  */
-export function BuddyFigure({ act = "idle", face = "open", size = 84, className = "" }: Props) {
+export function BuddyFigure({ act = "idle", face = "open", size = 84, className = "", wear = null }: Props) {
   const uid = useId().replace(/:/g, "");
   const body = `hf-body-${uid}`;
   const visor = `hf-visor-${uid}`;
@@ -113,8 +116,79 @@ export function BuddyFigure({ act = "idle", face = "open", size = 84, className 
 
           <circle cx="31.5" cy="74" r="4.2" fill="#ffb9a0" opacity="0.75" />
           <circle cx="88.5" cy="74" r="4.2" fill="#ffb9a0" opacity="0.75" />
+          {wear && <Outfit item={wear} />}
         </g>
       </g>
     </svg>
   );
+}
+
+function Outfit({ item }: { item: Accessory }) {
+  switch (item) {
+    case "party-hat":
+      return (
+        <g>
+          <path d="M44 31 L58 3 L74 30 Q59 36 44 31 Z" fill="#ff7049" />
+          <path d="M50 19 L66 21 M47 26 L71 27" stroke="#ffd25e" strokeWidth="3" strokeLinecap="round" />
+          <path d="M44 31 Q59 36 74 30" stroke="#c4421f" strokeWidth="1.6" fill="none" />
+          <circle cx="58" cy="4" r="4.5" fill="#ffd25e" />
+        </g>
+      );
+    case "headphones":
+      return (
+        <g>
+          <path d="M27 60 C27 22 93 22 93 60" stroke="#2a2747" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <rect x="18" y="52" width="13" height="20" rx="6" fill="#ff7049" stroke="#2a2747" strokeWidth="2" />
+          <rect x="89" y="52" width="13" height="20" rx="6" fill="#ff7049" stroke="#2a2747" strokeWidth="2" />
+        </g>
+      );
+    case "flower":
+      return (
+        <g transform="translate(83 33)">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse key={a} cx="0" cy="-6.5" rx="4.2" ry="6.5" fill="#ffb4c8" stroke="#ff8fb0" strokeWidth="1" transform={`rotate(${a})`} />
+          ))}
+          <circle r="3.8" fill="#ffd25e" />
+        </g>
+      );
+    case "cap":
+      return (
+        <g>
+          <path d="M34 36 C36 18 84 18 86 36 Z" fill="#7cd6b6" stroke="#2f9e7a" strokeWidth="1.6" />
+          <path d="M80 34 Q100 33 104 38 Q92 41 78 38 Z" fill="#5cc49f" stroke="#2f9e7a" strokeWidth="1.4" />
+          <circle cx="60" cy="20" r="2.4" fill="#2f9e7a" />
+        </g>
+      );
+    case "scarf":
+      return (
+        <g>
+          <path d="M28 84 Q60 96 92 84 L92 92 Q60 104 28 92 Z" fill="#ff7049" />
+          <path d="M36 89 L38 95 M48 92 L49 98 M60 93 L60 99 M72 92 L71 98 M84 89 L82 95" stroke="#ffd25e" strokeWidth="2" />
+          <path d="M80 92 L86 110 L95 106 L88 90 Z" fill="#ff8f6a" />
+        </g>
+      );
+    case "halo":
+      return (
+        <g className="hf-halo">
+          <ellipse cx="60" cy="19" rx="24" ry="6" fill="none" stroke="#ffd25e" strokeWidth="2.4" opacity="0.9" />
+          {[0, 120, 240].map((a) => (
+            <path
+              key={a}
+              d="M0 -4 L1.2 -1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2 -1.2 Z"
+              fill="#ffd25e"
+              transform={`translate(${60 + 24 * Math.cos((a * Math.PI) / 180)} ${19 + 6 * Math.sin((a * Math.PI) / 180)}) scale(1.4)`}
+            />
+          ))}
+        </g>
+      );
+    case "crown":
+      return (
+        <g>
+          <path d="M42 30 L44 12 L52 22 L60 8 L68 22 L76 12 L78 30 Q60 35 42 30 Z" fill="#ffd25e" stroke="#c48a16" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="60" cy="24" r="2.6" fill="#ff7049" />
+          <circle cx="49" cy="26" r="1.8" fill="#7cd6b6" />
+          <circle cx="71" cy="26" r="1.8" fill="#a993ff" />
+        </g>
+      );
+  }
 }

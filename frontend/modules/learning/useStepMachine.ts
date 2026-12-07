@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useJourney } from "@/lib/journey";
 import { localProgressResult } from "@/lib/local-progress";
 import { READ_ONLY } from "@/lib/site-status";
 import { useAppStore, useStepMachineState } from "@/lib/store";
@@ -88,6 +89,7 @@ export function useStepMachine({
       completedRoutine: isFinalStep,
       incorrectPoints: lastIncorrectRef.current,
     };
+    useJourney.getState().recordWin(currentGestureId, bestAccuracy);
     if (READ_ONLY) {
       applyProgressResult(localProgressResult(useAppStore.getState().summary, payload));
       return;

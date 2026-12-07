@@ -15,13 +15,13 @@ export type TrackedHand = {
   confidence: number;
 };
 
-// the model labels hands as if the picture were a mirror. our frames come
-// straight from the camera, unflipped, so its "left" is the signer's right.
+// checked on real webcams: the model's label already names the signer's own
+// hand, so it's used as is. with no label we fall back to position, which
+// follows the same convention (the signer's right shows up on the image's right).
 function sideFromLabel(label: string | undefined, wristX: number): HandSide {
-  if (label === "Left") return "right";
-  if (label === "Right") return "left";
-  // no label: in an unflipped frame the signer's right hand sits on the image's left
-  return wristX < 0.5 ? "right" : "left";
+  if (label === "Left") return "left";
+  if (label === "Right") return "right";
+  return wristX >= 0.5 ? "right" : "left";
 }
 
 export function readHands(detection: HandLandmarkerResult | null | undefined): TrackedHand[] {
@@ -38,12 +38,11 @@ export function readHands(detection: HandLandmarkerResult | null | undefined): T
     });
   });
 
-  // two hands with the same label happens when the model is unsure; trust position instead
+  // two hands with the same label happens when the model is unsure: keep the
+  // surer one and give the other hand the opposite side
   if (hands.length === 2 && hands[0].side === hands[1].side) {
-    const [a, b] = hands;
-    const aIsSignersRight = a.landmarks[0].x < b.landmarks[0].x;
-    a.side = aIsSignersRight ? "right" : "left";
-    b.side = aIsSignersRight ? "left" : "right";
+    const [sure, unsure] = hands[0].confidence >= hands[1].confidence ? hands : [hands[1], hands[0]];
+    unsure.side = sure.side === "left" ? "right" : "left";
   }
   return hands;
 }

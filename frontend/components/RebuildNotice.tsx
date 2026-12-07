@@ -106,7 +106,7 @@ function BuildingBlocks() {
   return (
     <span className="relative grid h-6 w-6 place-items-center rounded-full bg-white/70" aria-hidden>
       <svg width="14" height="14" viewBox="0 0 14 14">
-        <rect x="1.5" y="8" width="5" height="4.5" rx="1" fill="#4b6eff" />
+        <rect x="1.5" y="8" width="5" height="4.5" rx="1" fill="#ff7049" />
         <rect x="7.5" y="8" width="5" height="4.5" rx="1" fill="#7cd6b6" />
         <rect className="hf-block-drop" x="4.5" y="2" width="5" height="4.5" rx="1" fill="#ffb38a" />
       </svg>
@@ -165,7 +165,7 @@ function PausedDialog() {
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/80 shadow-soft">
                 <svg width="26" height="26" viewBox="0 0 14 14" aria-hidden>
-                  <rect x="1.5" y="8" width="5" height="4.5" rx="1" fill="#4b6eff" />
+                  <rect x="1.5" y="8" width="5" height="4.5" rx="1" fill="#ff7049" />
                   <rect x="7.5" y="8" width="5" height="4.5" rx="1" fill="#7cd6b6" />
                   <rect className="hf-block-drop" x="4.5" y="2" width="5" height="4.5" rx="1" fill="#ffb38a" />
                 </svg>
@@ -193,7 +193,7 @@ function PausedDialog() {
               <button
                 type="button"
                 onClick={close}
-                className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600"
+                className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-brand-400"
                 autoFocus
               >
                 keep exploring

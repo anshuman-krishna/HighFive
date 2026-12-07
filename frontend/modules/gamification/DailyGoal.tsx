@@ -36,7 +36,7 @@ export function DailyGoalStrip() {
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-3xl border border-ink/5 bg-white p-4 shadow-soft">
+    <div className="flex items-center gap-4 hf-panel p-4">
       <div className="flex items-center gap-2 text-sm">
         <span className="pill w-fit whitespace-nowrap">daily goal</span>
         <span className="font-medium">

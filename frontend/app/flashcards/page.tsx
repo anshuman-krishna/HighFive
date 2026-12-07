@@ -26,7 +26,7 @@ export default function FlashcardsPage() {
       <PrintStyles />
 
       <header className="flex flex-col gap-2 print:hidden">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">flashcards</p>
+        <p className="text-xs font-semibold text-ink-faint">flashcards</p>
         <h1 className="font-display text-3xl font-bold md:text-4xl">
           take the signs off the screen
         </h1>
