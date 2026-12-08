@@ -204,7 +204,7 @@ export default function LivePage() {
                   <p className="text-[11px] font-bold tracking-wide text-white/40">signed (gloss)</p>
                   <p className="font-mono text-sm text-white/60">{gloss}</p>
                   <p className="mt-2 text-[11px] font-bold tracking-wide text-[#ffd25e]">said out loud</p>
-                  <p className="font-display text-2xl font-bold md:text-3xl">“{sentence}”</p>
+                  <p className="font-display text-2xl font-bold md:text-3xl">{lang === "lsf" ? `«\u00a0${sentence}\u00a0»` : `“${sentence}”`}</p>
                 </div>
                 {speech.supported ? (
                   <Button size="lg" variant="accent" onClick={speech.speaking ? speech.stop : sayIt}>

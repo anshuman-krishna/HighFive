@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { WEEKDAYS } from "@/lib/dates";
+import { weekdayLabels } from "@/lib/dates";
 
 type Option<T extends string> = { value: T; label: string; detail?: string; glyph?: ReactNode };
 
@@ -153,7 +153,7 @@ export function WeekdayPicker({
 
   return (
     <div className="grid grid-cols-7 gap-1.5" aria-describedby={describedBy}>
-      {WEEKDAYS.map((label, i) => {
+      {weekdayLabels().map((label, i) => {
         const on = values.includes(i);
         return (
           <label

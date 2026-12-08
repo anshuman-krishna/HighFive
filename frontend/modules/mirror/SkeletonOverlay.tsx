@@ -1,5 +1,6 @@
 "use client";
 
+import { currentLanguage } from "@/lib/sign-language";
 import { useEffect, useRef } from "react";
 import type { Band } from "./comparator";
 import type { HandSide } from "./hands";
@@ -103,7 +104,8 @@ export function SkeletonOverlay({ hands, ignored = [], mirrored = true, showSide
 
       if (showSides) {
         const wrist = project(hand.landmarks[0]);
-        const label = hand.side === "left" ? "left" : "right";
+        const fr = currentLanguage() === "lsf";
+        const label = hand.side === "left" ? (fr ? "gauche" : "left") : fr ? "droite" : "right";
         ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
         const tw = ctx.measureText(label).width;
         const px = wrist.x - tw / 2 - 8;

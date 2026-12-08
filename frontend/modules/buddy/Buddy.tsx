@@ -5,6 +5,7 @@ import { useWearing } from "@/lib/journey";
 import { useWallet } from "@/lib/rewards";
 import { useAppStore, type MascotMood } from "@/lib/store";
 import { BuddyFigure, type BuddyAct, type BuddyFace } from "./BuddyFigure";
+import { SUMMON_EVENT } from "./summon";
 import { Tour } from "./Tour";
 
 const SEEN_KEY = "highfive:buddy:v1";
@@ -123,6 +124,19 @@ export function Buddy() {
   useEffect(() => () => {
     if (resetRef.current) window.clearTimeout(resetRef.current);
   }, []);
+
+  // the landing page hiffy flew down here: wake up, bounce, and open the menu
+  useEffect(() => {
+    const onSummon = () => {
+      write(HIDDEN_KEY, null);
+      setHidden(false);
+      setOfferTour(false);
+      perform("jump", "happy", null, 1800);
+      setMenuOpen(true);
+    };
+    window.addEventListener(SUMMON_EVENT, onSummon);
+    return () => window.removeEventListener(SUMMON_EVENT, onSummon);
+  }, [perform]);
 
   const startTour = () => {
     write(SEEN_KEY, "1");

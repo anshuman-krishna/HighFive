@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { TierBadge } from "@/components/game/TierBadge";
 import { LEVEL_NAMES, type BadgeState } from "@/lib/achievements";
-import { addDays, dayKey, shortDate, WEEKDAYS, weekdayIndex } from "@/lib/dates";
+import { addDays, dayKey, shortDate, weekdayLabels, weekdayIndex } from "@/lib/dates";
 import { useMounted } from "@/lib/journey";
 import { LEAGUE_TIERS, useWallet } from "@/lib/rewards";
 import { setSound, soundOn } from "@/lib/sfx";
@@ -41,7 +41,7 @@ export default function MePage() {
           <div className="flex-1">
             <h1 className="font-display text-4xl font-bold md:text-5xl">{mounted ? me?.display_name ?? "you" : "you"}</h1>
             <p className="mt-1 text-ink-soft">
-              level {summary?.level ?? 0} · {summary?.total_xp ?? 0} xp · {LEAGUE_TIERS[mounted ? wallet.tier : 0].name} league
+              {`level ${summary?.level ?? 0} · ${summary?.total_xp ?? 0} xp · ${LEAGUE_TIERS[mounted ? wallet.tier : 0].name} league`}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(mounted ? (wallet.languages as SignLanguage[]) : []).map((l) => (
@@ -189,7 +189,7 @@ function StreakCalendar({ xp, frozen }: { xp: Record<string, number>; frozen: st
         </div>
         <span />
         <div className="mt-2 grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold text-ink-faint">
-          {WEEKDAYS.map((w) => (
+          {weekdayLabels().map((w) => (
             <span key={w}>{w}</span>
           ))}
         </div>
@@ -222,7 +222,7 @@ function XpBars({ xp }: { xp: Record<string, number> }) {
                   boxShadow: "inset 0 2px 0 rgba(255,255,255,0.5)",
                 }}
               />
-              <span className="text-[10px] text-ink-faint">{WEEKDAYS[weekdayIndex(d)][0]}</span>
+              <span className="text-[10px] text-ink-faint">{weekdayLabels()[weekdayIndex(d)][0]}</span>
             </div>
           );
         })}

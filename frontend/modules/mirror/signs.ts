@@ -11,7 +11,7 @@ import {
   type WordGestureId,
 } from "./gestures";
 import type { Landmark } from "./landmarks";
-import { describeShape, LSF_LETTER_WORDS, LSF_NUMBERS, LSF_TWO_HAND_TITLES, LSF_WORDS } from "./lsf";
+import { describeShape, LSF_LETTERS, LSF_LETTER_WORDS, LSF_NUMBERS, LSF_TWO_HAND_TITLES, LSF_WORDS } from "./lsf";
 
 // signs made with both hands. each hand reuses a shape from the one-hand
 // catalogue, so the scoring stays in step with the reference vectors.
@@ -183,22 +183,28 @@ export function letterWords(id: LetterGestureId): string[] {
   return isLsf() ? LSF_LETTER_WORDS[id] : ALPHABET_BY_ID[id].words;
 }
 
-/** in lsf, the english meaning to show under the french word */
-export function signGloss(id: string): string | null {
-  if (!isLsf()) return null;
-  const en = englishTitle(id);
-  return en === signTitle(id) ? null : en;
+/** what a letter looks like, in the chosen language */
+export function letterShape(id: LetterGestureId): string {
+  return isLsf() ? LSF_LETTERS[id].shape : ALPHABET_BY_ID[id].shape;
+}
+
+/**
+ * a second name to show under the sign's own. the whole site is in french
+ * while lsf is on, so the english gloss would only get in the way there.
+ */
+export function signGloss(_id: string): string | null {
+  return null;
 }
 
 export function signHint(id: string): string {
   if (isLsf()) {
     if (isTwoHand(id)) {
       const lead = lsfEntry(TWO_HAND_SIGNS[id].lead)?.hint;
-      return lead ? `both hands: ${lead}` : `both hands. ${describeShape(referenceFor(id))}`;
+      return lead ? `à deux mains : ${lead}` : `à deux mains. ${describeShape(referenceFor(id))}`;
     }
     const entry = lsfEntry(id);
     if (entry?.hint) return entry.hint;
-    if (ALPHABET_BY_ID[id as LetterGestureId]) return ALPHABET_BY_ID[id as LetterGestureId].hint;
+    if (LSF_LETTERS[id as LetterGestureId]) return LSF_LETTERS[id as LetterGestureId].hint;
     return describeShape(referenceFor(id));
   }
   if (isTwoHand(id)) return TWO_HAND_SIGNS[id].hint;

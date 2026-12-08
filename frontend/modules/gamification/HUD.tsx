@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
-import { addDays, dayKey, WEEKDAYS, weekdayIndex } from "@/lib/dates";
+import { addDays, dayKey, weekdayLabels, weekdayIndex } from "@/lib/dates";
 import { useMounted } from "@/lib/journey";
+import { useSignLanguage } from "@/lib/sign-language";
 import { MAX_FREEZES, streakFrom, useWallet } from "@/lib/rewards";
 import { useAppStore } from "@/lib/store";
 import { TodayChip } from "@/modules/goals/TodayChip";
 
 export function HUD() {
+  // the header sits outside the page that rebuilds on a language switch
+  useSignLanguage((s) => s.lang);
   const summary = useAppStore((s) => s.summary);
   const wallet = useWallet();
   const mounted = useMounted();
@@ -80,7 +83,7 @@ function StreakChip({
             {doneToday ? "today's done. see you tomorrow!" : atRisk ? "sign something before midnight to keep it going." : "one sign today keeps the flame lit."}
           </p>
           <ol className="mt-3 grid grid-cols-7 gap-1">
-            {WEEKDAYS.map((w, i) => {
+            {weekdayLabels().map((w, i) => {
               const d = addDays(monday, i);
               const lit = (xpByDay?.[d] ?? -1) >= 0;
               const ice = frozen.includes(d);

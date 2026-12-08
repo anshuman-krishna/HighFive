@@ -1,5 +1,6 @@
 "use client";
 
+import { currentLanguage } from "@/lib/sign-language";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/Button";
@@ -223,5 +224,5 @@ function formatRelative(iso: string): string {
   if (days < 7) return `${days}d ago`;
   const weeks = Math.floor(days / 7);
   if (weeks < 5) return `${weeks}w ago`;
-  return new Date(iso).toLocaleDateString();
+  return new Date(iso).toLocaleDateString(currentLanguage() === "lsf" ? "fr-FR" : undefined);
 }

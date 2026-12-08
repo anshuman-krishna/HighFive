@@ -855,3 +855,29 @@ button.hf-panel:active {
     padding-right: 0.3rem;
   }
 }
+
+/* french runs longer than english: the landing headline steps down a size */
+html[lang="fr"] .hf-hero-title {
+  font-size: clamp(2.5rem, 4.4vw, 3.9rem);
+}
+
+/* the smallest phones (320px): tighten the floating dock so nothing spills sideways */
+@media (max-width: 359px) {
+  .hf-header .container-page {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .hf-dock {
+    gap: 0.4rem;
+    padding: 0 0.4rem 0 0.5rem;
+  }
+}
+/* the landing headline scales with the screen on phones, so it never runs off the edge */
+@media (max-width: 767px) {
+  .hf-hero-title {
+    font-size: min(3rem, 11.5vw);
+  }
+  html[lang="fr"] .hf-hero-title {
+    font-size: min(2.5rem, 8.2vw);
+  }
+}

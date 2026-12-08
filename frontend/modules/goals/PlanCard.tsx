@@ -1,4 +1,4 @@
-import { WEEKDAYS, formatMinutes, shortDate } from "@/lib/dates";
+import { weekdayLabels, formatMinutes, shortDate } from "@/lib/dates";
 import type { PlanInput } from "@/services/goals";
 import { FOCUS_OPTIONS, planEnd, sessionsInPlan, weekdaysLabel } from "./plan-copy";
 
@@ -27,7 +27,7 @@ export function PlanCard({ plan, owner }: { plan: PlanInput; owner: string }) {
         )}
 
         <div className="mt-5 grid grid-cols-7 gap-1">
-          {WEEKDAYS.map((d, i) => {
+          {weekdayLabels().map((d, i) => {
             const on = plan.practice_days.includes(i);
             return (
               <div key={d} className="flex flex-col items-center gap-1">

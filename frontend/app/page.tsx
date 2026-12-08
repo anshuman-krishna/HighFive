@@ -3,6 +3,7 @@ import { Button } from "@/components/Button";
 import { GestureDeck } from "@/components/GestureDeck";
 import { SignMarquee } from "@/components/SignMarquee";
 import { NightStage } from "@/components/depth/NightStage";
+import { HeroHiffy } from "@/modules/buddy/HeroHiffy";
 import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
 import { GESTURE_LIST } from "@/modules/mirror/gestures";
 import { TWO_HAND_LIST } from "@/modules/mirror/signs";
@@ -34,7 +35,7 @@ function Hero() {
               free, and it runs right in your browser
             </div>
 
-            <h1 className="mt-5 font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.5rem]">
+            <h1 className="hf-hero-title mt-5 font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl lg:text-[5.5rem]">
               learn{" "}
               <span className="scribble-underline">sign language</span>
               <br />
@@ -68,12 +69,7 @@ function Hero() {
           <div className="relative flex items-center justify-center lg:justify-end">
             <GestureDeck />
             <div className="absolute -bottom-10 -left-2 hidden sm:block lg:-left-10">
-              <div className="relative">
-                <BuddyFigure size={112} act="wave" face="happy" className="drop-shadow-[0_18px_24px_rgba(75,110,255,0.3)]" />
-                <span className="absolute -top-6 left-20 whitespace-nowrap rounded-2xl rounded-bl-md bg-white px-3 py-1.5 text-sm font-medium shadow-lifted">
-                  hi! i&apos;m hiffy
-                </span>
-              </div>
+              <HeroHiffy />
             </div>
           </div>
         </div>
