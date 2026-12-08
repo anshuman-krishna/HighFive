@@ -21,10 +21,11 @@ const SPECKS = Array.from({ length: 46 }, (_, i) => {
   const a = Math.sin(i * 12.9898) * 43758.5453;
   const b = Math.sin(i * 78.233) * 12345.678;
   return {
-    x: (a - Math.floor(a)) * 100,
-    y: (b - Math.floor(b)) * 70,
-    s: 1 + ((i * 7) % 3) * 0.6,
-    d: (i % 7) * 0.7,
+    // rounded so the server and the browser write exactly the same numbers
+    x: Math.round((a - Math.floor(a)) * 10000) / 100,
+    y: Math.round((b - Math.floor(b)) * 7000) / 100,
+    s: Math.round((1 + ((i * 7) % 3) * 0.6) * 10) / 10,
+    d: Math.round((i % 7) * 7) / 10,
   };
 });
 

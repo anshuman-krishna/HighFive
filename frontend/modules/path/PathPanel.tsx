@@ -4,7 +4,7 @@ import { Button } from "@/components/Button";
 import { HandGlyph, TINTS } from "@/components/depth/Squircle3D";
 import { starsFor, type Mastery } from "@/lib/journey";
 import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
-import { signTitle } from "@/modules/mirror/signs";
+import { signGloss, signTitle } from "@/modules/mirror/signs";
 import type { PathNode } from "./curriculum";
 
 type Props = {
@@ -149,7 +149,10 @@ function SignRow({ title, signs, mastery, accent }: { title: string; signs: stri
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-surface-muted p-1">
                 <HandGlyph sign={s} stroke={accent} dot={accent} width={3.2} />
               </span>
-              <span className="text-sm font-medium">{signTitle(s)}</span>
+              <span className="text-sm font-medium">
+                {signTitle(s)}
+                {signGloss(s) && <span className="ml-1 text-xs font-normal text-ink-faint">({signGloss(s)})</span>}
+              </span>
               {stars > 0 && <span className="text-xs text-[#e0a800]">{"★".repeat(stars)}</span>}
             </li>
           );

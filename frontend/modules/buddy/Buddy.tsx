@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWearing } from "@/lib/journey";
+import { useWallet } from "@/lib/rewards";
 import { useAppStore, type MascotMood } from "@/lib/store";
 import { BuddyFigure, type BuddyAct, type BuddyFace } from "./BuddyFigure";
 import { Tour } from "./Tour";
@@ -46,6 +47,7 @@ function write(key: string, value: string | null) {
 export function Buddy() {
   const mood = useAppStore((s) => s.mascotMood);
   const wearing = useWearing();
+  const skin = useWallet().skin;
   const setMood = useAppStore((s) => s.setMascotMood);
 
   const [ready, setReady] = useState(false);
@@ -174,7 +176,7 @@ export function Buddy() {
           aria-expanded={menuOpen}
           className="pointer-events-auto relative origin-bottom-left scale-[0.8] rounded-full transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1 md:scale-100"
         >
-          <BuddyFigure act={act} face={face} size={78} wear={wearing} className="drop-shadow-[0_10px_18px_rgba(75,110,255,0.25)]" />
+          <BuddyFigure act={act} face={face} size={78} wear={wearing} skin={skin} className="drop-shadow-[0_10px_18px_rgba(75,110,255,0.25)]" />
           {offerTour && offerQuiet && !bubble && (
             <span aria-hidden className="absolute -right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white shadow-soft ring-2 ring-white">
               ?

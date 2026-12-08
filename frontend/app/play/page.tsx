@@ -9,6 +9,7 @@ import { useCamera } from "@/modules/camera/useCamera";
 import { useSimonSays } from "@/modules/games/useSimonSays";
 import { DEMO_LOOP_MS } from "@/modules/learning/adaptive";
 import { DemoLoop } from "@/modules/learning/DemoLoop";
+import { signHint, signTitle } from "@/modules/mirror/signs";
 import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
 
@@ -117,7 +118,7 @@ export default function PlayPage() {
                   </p>
                   <DemoLoop
                     gestureId={target.id}
-                    title={target.title}
+                    title={signTitle(target.id)}
                     cadenceMs={DEMO_LOOP_MS}
                   />
                 </div>
@@ -129,7 +130,7 @@ export default function PlayPage() {
                     your turn, sign
                   </p>
                   <p className="font-display text-5xl font-bold tracking-tight md:text-6xl">
-                    {target.title}
+                    {signTitle(target.id)}
                   </p>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                     <div
@@ -161,7 +162,7 @@ export default function PlayPage() {
                   <p className="font-display text-4xl font-bold text-accent-peach">
                     time&apos;s up
                   </p>
-                  <p className="max-w-md text-center text-white/60">{target.hint}</p>
+                  <p className="max-w-md text-center text-white/60">{signHint(target.id)}</p>
                 </div>
               )}
 

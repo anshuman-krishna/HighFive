@@ -43,6 +43,8 @@ class ProgressSummary(BaseModel):
     best_accuracy: float
     routines_completed: list[str]
     sign_best: dict[str, float] = Field(default_factory=dict)
+    # iso date to xp earned that day, last five weeks
+    xp_by_day: dict[str, int] = Field(default_factory=dict)
 
     current_streak: int = 0
     longest_streak: int = 0

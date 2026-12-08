@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { GESTURES, type GestureId } from "@/modules/mirror/gestures";
+import { GESTURES } from "@/modules/mirror/gestures";
 import { HAND_CONNECTIONS } from "@/modules/mirror/landmarks";
-import { isTwoHand, TWO_HAND_SIGNS } from "@/modules/mirror/signs";
+import { isKnownSign, referenceFor } from "@/modules/mirror/signs";
 
 export type Tint = "peri" | "mint" | "coral" | "lilac" | "sun";
 export type Finish = "card" | "jelly" | "glass";
@@ -19,8 +19,7 @@ export const TINTS: Record<
 
 /** draws a sign's hand shape; two-hand signs show their leading hand */
 export function HandGlyph({ sign, stroke, dot, width = 2.4 }: { sign: string; stroke: string; dot: string; width?: number }) {
-  const shape: GestureId | undefined = isTwoHand(sign) ? TWO_HAND_SIGNS[sign].lead : (sign as GestureId);
-  const pts = GESTURES[shape];
+  const pts = isKnownSign(sign) ? referenceFor(sign) : GESTURES[sign as keyof typeof GESTURES];
   if (!pts) return null;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
@@ -54,7 +53,7 @@ type Props = {
   size: number;
   tint: Tint;
   finish?: Finish;
-  sign?: GestureId;
+  sign?: string;
   label?: string;
   /** thickness of the slab in px */
   depth?: number;

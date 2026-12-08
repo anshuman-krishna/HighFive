@@ -14,8 +14,12 @@ type Props = {
 export function StepBuilder({ steps, maxSteps, onRemove, onMoveUp, onMoveDown }: Props) {
   if (steps.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-ink/10 bg-white p-6 text-center text-sm text-ink-faint">
-        no steps yet, tap gestures above to build your routine.
+      <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-[#d2c8ff] bg-[#faf8ff] p-8 text-center text-sm text-ink-soft">
+        <span className="text-3xl" aria-hidden>
+          🧩
+        </span>
+        <b className="font-display text-base text-ink">your lesson is empty</b>
+        tap signs in the library to drop them in here, up to {maxSteps}.
       </div>
     );
   }

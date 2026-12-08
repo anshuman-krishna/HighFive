@@ -1,5 +1,6 @@
 "use client";
 
+import { letterWords } from "@/modules/mirror/signs";
 import Link from "next/link";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { use, useCallback, useMemo, useState } from "react";
@@ -42,7 +43,7 @@ function LetterDetail({ entry }: { entry: AlphabetEntry }) {
   const initialWord = searchParams.get("word")?.toLowerCase() ?? "";
 
   const [activeWord, setActiveWord] = useState<string>(() =>
-    entry.words.includes(initialWord) ? initialWord : "",
+    letterWords(entry.id).includes(initialWord) ? initialWord : "",
   );
   const [completion, setCompletion] = useState<CompletionStats | null>(null);
 
@@ -220,7 +221,7 @@ function WordPicker({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {entry.words.map((word) => {
+        {letterWords(entry.id).map((word) => {
           const selected = word === activeWord;
           return (
             <button

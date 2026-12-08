@@ -13,6 +13,7 @@ import {
   type Profile,
   type ProgressSummary,
 } from "@/services/api";
+import { PageHero } from "@/components/PageHero";
 
 export default function FamilyPage() {
   const storeProfiles = useAppStore((s) => s.profiles);
@@ -45,16 +46,9 @@ export default function FamilyPage() {
 
   return (
     <div className="container-page flex flex-col gap-8 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-ink-faint">family</p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">
-          everyone learning under one roof
-        </h1>
-        <p className="max-w-2xl text-ink-soft">
-          each profile keeps its own streak, xp, and badges. tap a card to hop in, the whole
-          experience switches to that learner.
-        </p>
-      </header>
+      <PageHero icon="family" tint="mint" kicker="family" title="everyone learning under one roof" mark="one roof">
+        each profile keeps its own streak, xp and badges. tap a card to hop in and the whole site switches to that learner.
+      </PageHero>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackupControls />
@@ -133,9 +127,9 @@ function ProfileCard({
       </header>
 
       <dl className="grid grid-cols-3 gap-3 text-left">
-        <Stat label="streak" value={`${streak}d`} accent={streak > 0} />
-        <Stat label="xp" value={xp.toString()} />
-        <Stat label="level" value={level.toString()} />
+        <Stat label="streak" icon="🔥" value={`${streak}d`} tone={streak > 0 ? "flame" : "plain"} />
+        <Stat label="xp" icon="⚡" value={xp.toString()} tone="sun" />
+        <Stat label="level" icon="🏅" value={level.toString()} tone="lilac" />
       </dl>
 
       <p className="text-xs text-ink-faint">
@@ -156,23 +150,21 @@ function ProfileCard({
   );
 }
 
-function Stat({
-  label,
-  value,
-  accent = false,
-}: {
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
+const STAT_TONES = {
+  flame: "from-[#fff0e3] to-[#ffd2b0] shadow-[inset_0_-3px_0_rgba(217,105,47,0.18)]",
+  sun: "from-[#fffaea] to-[#ffecb0] shadow-[inset_0_-3px_0_rgba(201,134,18,0.16)]",
+  lilac: "from-[#f6f3ff] to-[#e2dbff] shadow-[inset_0_-3px_0_rgba(108,85,224,0.16)]",
+  plain: "from-surface-muted to-surface-muted",
+} as const;
+
+function Stat({ label, value, icon, tone }: { label: string; value: string; icon: string; tone: keyof typeof STAT_TONES }) {
   return (
-    <div
-      className={`rounded-2xl px-3 py-2 ${
-        accent ? "bg-accent-peach/60" : "bg-surface-muted"
-      }`}
-    >
-      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
-      <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
+    <div className={`rounded-2xl bg-gradient-to-b px-3 py-2 ${STAT_TONES[tone]}`}>
+      <dt className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft">
+        <span aria-hidden>{icon}</span>
+        {label}
+      </dt>
+      <dd className="font-display text-xl font-bold tabular-nums">{value}</dd>
     </div>
   );
 }

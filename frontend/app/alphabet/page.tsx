@@ -1,3 +1,6 @@
+"use client";
+
+import { letterWords } from "@/modules/mirror/signs";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { ALPHABET_LIST } from "@/modules/mirror/gestures";
@@ -41,7 +44,7 @@ function Hero() {
 
         <dl className="mt-6 flex flex-wrap gap-6 border-t border-ink/10 pt-6">
           <Stat label="letters" value="26" />
-          <Stat label="practice words" value={String(ALPHABET_LIST.reduce((n, e) => n + e.words.length, 0))} />
+          <Stat label="practice words" value={String(ALPHABET_LIST.reduce((n, e) => n + letterWords(e.id).length, 0))} />
           <Stat label="works offline" value="yes" />
           <Stat label="account" value="none" />
         </dl>
@@ -89,7 +92,7 @@ function LetterGrid() {
                 {entry.letter.toUpperCase()}
               </span>
               <span className="relative truncate text-xs text-ink-soft">
-                {entry.words[0]} · {entry.words[1]}
+                {letterWords(entry.id)[0]} · {letterWords(entry.id)[1]}
               </span>
             </Link>
           </li>

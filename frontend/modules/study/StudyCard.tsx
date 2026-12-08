@@ -1,5 +1,6 @@
 "use client";
 
+import { signGloss, signHint, signTitle } from "@/modules/mirror/signs";
 import { HandDiagram } from "./HandDiagram";
 import type { StudyCardData } from "./deck";
 
@@ -10,7 +11,8 @@ type Props = {
 };
 
 export function displayTerm(card: StudyCardData): string {
-  return card.kind === "letter" ? `the letter ${card.term}` : card.term;
+  if (card.kind === "letter") return signTitle(card.id).replace(/^letter /, "the letter ");
+  return signTitle(card.id);
 }
 
 export function StudyCard({ card, flipped, onFlip }: Props) {
@@ -45,8 +47,9 @@ export function StudyCard({ card, flipped, onFlip }: Props) {
             {card.symbol}
           </span>
           <span className="font-display text-3xl font-bold">{displayTerm(card)}</span>
+          {signGloss(card.id) && <span className="-mt-2 text-sm text-ink-faint">“{signGloss(card.id)}”</span>}
           <p className="max-w-xs text-center text-sm leading-relaxed text-ink-soft">
-            {card.clue}
+            {signHint(card.id)}
           </p>
         </div>
       </div>

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { starsFor, useJourney } from "@/lib/journey";
+import { useRewards } from "@/lib/rewards";
+import { play } from "@/lib/sfx";
 import { useAppStore } from "@/lib/store";
 
 const FILL_MS = 1100;
@@ -74,6 +76,9 @@ export function useLockIn({
       lastLock.current = now;
       cooldown.current = now + COOLDOWN_MS;
       setCombo(nextCombo);
+      useRewards.getState().noteCombo(nextCombo);
+      if (after > before) useRewards.getState().earn(2, "new star");
+      play(after > before ? "star" : "lock");
       setFlash({ at: Date.now(), stars: after, gained: after > before, combo: nextCombo });
       useAppStore.getState().setMascotMood(nextCombo % 5 === 0 ? "excited" : "happy");
       peak.current = 0;

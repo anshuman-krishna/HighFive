@@ -2,11 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { HAND_CONNECTIONS, type Landmark } from "@/modules/mirror/landmarks";
+import type { HandSide } from "@/modules/mirror/hands";
 import { referenceFor } from "@/modules/mirror/signs";
+import { shapeFor } from "@/modules/mirror/view";
 
 type Props = {
   gestureId: string;
   userLandmarks: Landmark[] | null;
+  /** which of the signer's hands the guide sits on */
+  side?: HandSide;
   mirrored?: boolean;
   visible: boolean;
 };
@@ -14,7 +18,7 @@ type Props = {
 const DEFAULT_ANCHOR = { x: 0.5, y: 0.62 };
 const DEFAULT_PALM_SPAN = 0.18;
 
-export function GhostHand({ gestureId, userLandmarks, mirrored = true, visible }: Props) {
+export function GhostHand({ gestureId, userLandmarks, side = "right", mirrored = true, visible }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,11 +35,12 @@ export function GhostHand({ gestureId, userLandmarks, mirrored = true, visible }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!visible) return;
 
-    const reference = referenceFor(gestureId);
+    const reference = shapeFor(referenceFor(gestureId), side);
     let anchor = DEFAULT_ANCHOR;
     let span = DEFAULT_PALM_SPAN;
     if (userLandmarks) {
-      anchor = { x: userLandmarks[0].x, y: userLandmarks[0].y };
+      // the camera's x runs the other way to what's on screen
+      anchor = { x: mirrored ? 1 - userLandmarks[0].x : userLandmarks[0].x, y: userLandmarks[0].y };
       const palm = userLandmarks[9];
       const dx = palm.x - userLandmarks[0].x;
       const dy = palm.y - userLandmarks[0].y;
@@ -43,14 +48,11 @@ export function GhostHand({ gestureId, userLandmarks, mirrored = true, visible }
       span = Math.hypot(dx, dy, dz) || DEFAULT_PALM_SPAN;
     }
 
-    const project = (p: Landmark) => {
-      const nx = anchor.x + p.x * span;
-      const ny = anchor.y + p.y * span;
-      return {
-        x: (mirrored ? 1 - nx : nx) * canvas.width,
-        y: ny * canvas.height,
-      };
-    };
+    // the shape is already in screen terms, so it's placed as is
+    const project = (p: Landmark) => ({
+      x: (anchor.x + p.x * span) * canvas.width,
+      y: (anchor.y + p.y * span) * canvas.height,
+    });
 
     ctx.save();
     ctx.globalAlpha = 0.55;
@@ -76,7 +78,7 @@ export function GhostHand({ gestureId, userLandmarks, mirrored = true, visible }
       ctx.fill();
     }
     ctx.restore();
-  }, [gestureId, userLandmarks, mirrored, visible]);
+  }, [gestureId, userLandmarks, side, mirrored, visible]);
 
   return (
     <canvas

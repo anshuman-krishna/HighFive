@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HAND_CONNECTIONS, type Landmark } from "@/modules/mirror/landmarks";
+import { useHandMode } from "@/lib/hand-mode";
 import { baseReferenceFor, referenceFor } from "@/modules/mirror/signs";
+import { otherSide, preferredSide, shapeFor } from "@/modules/mirror/view";
 
 type Props = {
   gestureId: string;
@@ -15,6 +17,7 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
   const [phase, setPhase] = useState(0);
   const rafRef = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
+  const lead = preferredSide(useHandMode((s) => s.mode));
 
   useEffect(() => {
     startedAtRef.current = null;
@@ -45,25 +48,21 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
     }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const lead = referenceFor(gestureId);
-    const base = baseReferenceFor(gestureId);
-    const span = (base ? 0.18 : 0.22) * canvas.height;
+    const leadShape = shapeFor(referenceFor(gestureId), lead);
+    const baseRef = baseReferenceFor(gestureId);
+    const baseShape = baseRef ? shapeFor(baseRef, otherSide(lead)) : null;
+    const span = (baseShape ? 0.18 : 0.22) * canvas.height;
     // the hand breathes between mostly-formed and fully-formed, it never shrinks to a dot
     const grow = 0.7 + 0.3 * phase;
 
-    // two-hand signs: the lead hand on the right of the picture, its partner
-    // mirrored on the left, the way you'd see a teacher facing you
-    const drawHand = (reference: readonly Landmark[], anchorX: number, mirror: boolean, alpha: number) => {
+    // drawn the way the camera shows you, like a mirror: your right hand on
+    // the right of the picture, thumb toward the middle. copy it as you see it.
+    const drawHand = (shape: readonly Landmark[], anchorX: number, alpha: number) => {
       const anchor = { x: anchorX, y: 0.74 };
-      const project = (i: number) => {
-        const target = reference[i];
-        const localX = target.x * grow * (span / canvas.width) * (mirror ? -1 : 1);
-        const localY = target.y * grow * (span / canvas.width);
-        return {
-          x: (1 - (anchor.x + localX)) * canvas.width,
-          y: (anchor.y + localY) * canvas.height,
-        };
-      };
+      const project = (i: number) => ({
+        x: (anchor.x + shape[i].x * grow * (span / canvas.width)) * canvas.width,
+        y: (anchor.y + shape[i].y * grow * (span / canvas.width)) * canvas.height,
+      });
       ctx.strokeStyle = `rgba(255,255,255,${0.92 * alpha})`;
       ctx.shadowColor = "rgba(255, 150, 112, 0.6)";
       ctx.shadowBlur = 12;
@@ -77,7 +76,7 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
         ctx.lineTo(pb.x, pb.y);
       }
       ctx.stroke();
-      for (let i = 0; i < reference.length; i += 1) {
+      for (let i = 0; i < shape.length; i += 1) {
         const { x, y } = project(i);
         ctx.beginPath();
         ctx.arc(x, y, 4, 0, Math.PI * 2);
@@ -86,19 +85,20 @@ export function DemoLoop({ gestureId, title, cadenceMs }: Props) {
       }
     };
 
-    if (base) {
-      drawHand(lead, 0.36, false, 1);
-      drawHand(base, 0.64, true, 0.75);
+    if (baseShape) {
+      const leadX = lead === "right" ? 0.66 : 0.34;
+      drawHand(leadShape, leadX, 1);
+      drawHand(baseShape, 1 - leadX, 0.75);
     } else {
-      drawHand(lead, 0.5, false, 1);
+      drawHand(leadShape, 0.5, 1);
     }
-  }, [phase, gestureId]);
+  }, [phase, gestureId, lead]);
 
   return (
     <div className="hf-demo-stage relative aspect-video w-full overflow-hidden rounded-[1.75rem]">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="absolute left-3 top-3 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur">
-        watch · {title}
+        watch · {title} · copy it like a mirror
       </div>
       <div className="pointer-events-none absolute -bottom-12 left-1/2 h-24 w-2/3 -translate-x-1/2 rounded-[50%] bg-brand-500/30 blur-2xl" aria-hidden />
     </div>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { HandGlyph } from "@/components/depth/Squircle3D";
 import { starsFor, useMyMastery } from "@/lib/journey";
-import { isTwoHand, SIGN_CATEGORIES, signHint, signTitle, type SignId } from "./signs";
+import { englishTitle, isTwoHand, SIGN_CATEGORIES, signGloss, signHint, signTitle, type SignId } from "./signs";
 
 type Props = {
   active: SignId;
@@ -24,7 +24,7 @@ export function SignPicker({ active, onChange }: Props) {
       for (const c of SIGN_CATEGORIES) {
         for (const id of c.ids) {
           if (seen.has(id)) continue;
-          if (signTitle(id).includes(q) || signHint(id).toLowerCase().includes(q)) {
+          if (signTitle(id).includes(q) || englishTitle(id).includes(q) || signHint(id).toLowerCase().includes(q)) {
             seen.add(id);
             hits.push(id);
           }
@@ -135,6 +135,7 @@ export function SignPicker({ active, onChange }: Props) {
                       {"★".repeat(stars)}
                       <span className="text-ink/15">{"★".repeat(3 - stars)}</span>
                     </span>
+                    {signGloss(id) && <span className="truncate text-ink-faint">{signGloss(id)}</span>}
                     {isTwoHand(id) && <span className="rounded-full bg-accent-lilac/40 px-1.5 font-medium text-ink-soft">2 hands</span>}
                   </span>
                 </span>
