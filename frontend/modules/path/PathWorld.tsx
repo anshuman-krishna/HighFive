@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { HandGlyph, TINTS } from "@/components/depth/Squircle3D";
 import { starsFor, type Mastery } from "@/lib/journey";
 import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
@@ -21,6 +21,8 @@ type Props = {
   onSelect: (node: PathNode) => void;
   /** bump this to fly the camera back to the current stop */
   homeSignal?: number;
+  /** arrow keys stay active while focus or clicks are inside this element */
+  keyScope?: RefObject<HTMLElement | null>;
 };
 
 function lessonStars(node: PathNode, mastery: Record<string, Mastery>): number {
@@ -45,7 +47,14 @@ function roadPath(points: { x: number; y: number }[]): string {
   return d;
 }
 
-export function PathWorld({ nodes, selectedId, currentId, mastery, wearing, onSelect, homeSignal = 0 }: Props) {
+// camera rig. the css below and the projection maths share these numbers
+const PERSPECTIVE = 1100;
+const ORIGIN_Y = 0.08;
+const RAD = (TILT * Math.PI) / 180;
+
+type Zone = { id: string; title: string; index: number; tint: PathNode["unit"]["tint"]; top: number; bottom: number };
+
+export function PathWorld({ nodes, selectedId, currentId, mastery, wearing, onSelect, homeSignal = 0, keyScope }: Props) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(820);
   const [sceneH, setSceneH] = useState(620);
@@ -65,28 +74,24 @@ export function PathWorld({ nodes, selectedId, currentId, mastery, wearing, onSe
   const { placed, worldH, units } = useMemo(() => {
     const amp = Math.min(220, width * 0.27);
     const mains = nodes.filter((n) => n.kind !== "side");
-    const total = mains.length * STEP + mains.filter((n) => n.kind === "milestone").length * 90 + 900;
+    const total = mains.length * STEP + mains.filter((n) => n.kind === "milestone").length * 120 + 900;
     const out: Placed[] = [];
     let y = total - 380;
     let k = 0;
-    const byId = new Map<string, Placed>();
     for (const n of nodes) {
       if (n.kind === "side") {
-        const anchor = out[out.length - 1];
+        const anchor = out.filter((o) => o.kind !== "side").pop() ?? out[out.length - 1];
         const side = Math.sin(k * 0.62) > 0 ? -1 : 1;
-        const p = { ...n, x: anchor.x + side * Math.min(190, width * 0.24), y: anchor.y - STEP * 0.45 };
-        out.push(p);
-        byId.set(n.id, p);
+        out.push({ ...n, x: anchor.x + side * Math.min(200, width * 0.25), y: anchor.y - STEP * 0.5 });
         continue;
       }
-      if (n.kind === "milestone") y -= 60;
-      const p = { ...n, x: width / 2 + Math.sin(k * 0.62) * amp, y };
-      out.push(p);
-      byId.set(n.id, p);
-      y -= n.kind === "milestone" ? STEP + 60 : STEP;
+      // milestones get a clear patch of road on both sides so the gate never crowds a stop
+      if (n.kind === "milestone") y -= 75;
+      out.push({ ...n, x: n.kind === "milestone" ? width / 2 : width / 2 + Math.sin(k * 0.62) * amp, y });
+      y -= n.kind === "milestone" ? STEP + 75 : STEP;
       k++;
     }
-    const unitZones: { id: string; title: string; index: number; tint: PathNode["unit"]["tint"]; top: number; bottom: number }[] = [];
+    const unitZones: Zone[] = [];
     for (const p of out) {
       const z = unitZones.find((u) => u.id === p.unit.id);
       if (z) {
@@ -104,107 +109,233 @@ export function PathWorld({ nodes, selectedId, currentId, mastery, wearing, onSe
   const minCam = (mains[mains.length - 1]?.y ?? 0) - 40;
   const maxCam = (mains[0]?.y ?? 0) + 60;
   const clamp = useCallback((v: number) => Math.min(maxCam, Math.max(minCam, v)), [minCam, maxCam]);
+  const clampRef = useRef(clamp);
+  clampRef.current = clamp;
 
-  const [cam, setCam] = useState<number | null>(null);
+  // the camera eases toward a target every frame, so wheel, trackpad,
+  // drag and keys all feel like the same smooth thing
+  const [cam, setCam] = useState(() => current?.y ?? 0);
+  const camRef = useRef(cam);
+  const targetRef = useRef(cam);
+  const rafRef = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const camY = clamp(cam ?? current?.y ?? 0);
+
+  const run = useCallback(() => {
+    if (rafRef.current != null) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const target = targetRef.current;
+      const from = camRef.current;
+      const next = from + (target - from) * (1 - Math.exp(-dt / 110));
+      const done = Math.abs(target - next) < 0.4;
+      camRef.current = done ? target : next;
+      setCam(camRef.current);
+      rafRef.current = done ? null : requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, []);
+
+  const goTo = useCallback(
+    (y: number, instant = false) => {
+      targetRef.current = clampRef.current(y);
+      if (instant) {
+        camRef.current = targetRef.current;
+        setCam(targetRef.current);
+        return;
+      }
+      run();
+    },
+    [run],
+  );
+
+  useEffect(
+    () => () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    },
+    [],
+  );
+
+  // keep the camera inside the road when the layout changes size
+  useEffect(() => {
+    goTo(targetRef.current, true);
+  }, [minCam, maxCam, goTo]);
 
   // fly home when the current stop changes or someone asks
   useEffect(() => {
-    if (current) setCam(current.y);
+    if (current) goTo(current.y);
   }, [current?.id, homeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // scroll along the road while the pointer is over it, but let the page
-  // scroll once you hit either end
+  // trackpads send a long tail of momentum events. once a gesture starts
+  // moving the camera it owns the whole gesture, so the page never jumps
+  // halfway through a swipe. a fresh gesture at either end scrolls the page.
   useEffect(() => {
     const el = sceneRef.current;
     if (!el) return;
+    let owning = false;
+    let lastAt = 0;
     const onWheel = (e: WheelEvent) => {
-      const next = clamp(camY - e.deltaY * 0.9);
-      if (next === camY) return;
+      if (e.ctrlKey) return; // pinch to zoom stays with the browser
+      const now = performance.now();
+      const fresh = now - lastAt > 220;
+      lastAt = now;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? sceneH : 1;
+      const dy = e.deltaY * unit;
+      const target = clampRef.current(targetRef.current - dy * 0.85);
+      const moves = target !== targetRef.current;
+      if (fresh) owning = moves;
+      if (!owning) return;
       e.preventDefault();
-      setCam(next);
+      if (moves) goTo(target);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [camY, clamp]);
+  }, [goTo, sceneH]);
 
-  const drag = useRef<{ y: number; cam: number; moved: boolean } | null>(null);
+  const drag = useRef<{ y: number; cam: number; moved: boolean; id: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    drag.current = { y: e.clientY, cam: camY, moved: false };
+    drag.current = { y: e.clientY, cam: targetRef.current, moved: false, id: e.pointerId };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d) return;
+    if (!d || d.id !== e.pointerId) return;
     const dy = e.clientY - d.y;
     if (!d.moved && Math.abs(dy) > 6) {
       d.moved = true;
       setDragging(true);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    if (d.moved) setCam(clamp(d.cam - dy * 2.2));
+    if (d.moved) goTo(d.cam - dy * 2);
   };
   const endDrag = () => {
-    setTimeout(() => setDragging(false), 0);
+    window.setTimeout(() => setDragging(false), 0);
     drag.current = null;
   };
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowUp" || e.key === "PageUp") {
-      e.preventDefault();
-      setCam(clamp(camY - STEP));
-    } else if (e.key === "ArrowDown" || e.key === "PageDown") {
-      e.preventDefault();
-      setCam(clamp(camY + STEP));
-    } else if (e.key === "Home" && current) {
-      e.preventDefault();
-      setCam(current.y);
-    }
-  };
+  // arrow keys walk the selection along the road, stop by stop
+  const order = placed;
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const idx = order.findIndex((p) => p.id === (selectedRef.current ?? current?.id));
+      const next = order[Math.max(0, Math.min(order.length - 1, (idx < 0 ? 0 : idx) + dir))];
+      if (!next) return;
+      onSelect(next);
+      goTo(next.y);
+      requestAnimationFrame(() => {
+        sceneRef.current?.querySelector<HTMLElement>(`[data-stop="${next.id}"]`)?.focus({ preventScroll: true });
+      });
+    },
+    [order, current?.id, onSelect, goTo],
+  );
+
+  // the keys work while you're using the path or the panel beside it, and
+  // let go as soon as you click anywhere else
+  const armed = useRef(false);
+  useEffect(() => {
+    const scope = () => keyScope?.current ?? sceneRef.current;
+    const onDown = (e: PointerEvent) => {
+      armed.current = !!scope()?.contains(e.target as Node);
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (scope()?.contains(e.target as Node)) armed.current = true;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (!armed.current || e.altKey || e.metaKey || e.ctrlKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (document.querySelector("dialog[open]")) return;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+        e.preventDefault();
+        step(1);
+      } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        goTo(targetRef.current - STEP * 3);
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        goTo(targetRef.current + STEP * 3);
+      } else if (e.key === "Home" && current) {
+        e.preventDefault();
+        onSelect(current);
+        goTo(current.y);
+      }
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("focusin", onFocus);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("focusin", onFocus);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [keyScope, step, goTo, current, onSelect]);
 
   const choose = (p: Placed) => {
     if (drag.current?.moved || dragging) return;
-    setCam(p.y);
+    armed.current = true;
+    goTo(p.y);
     onSelect(p);
   };
 
   const road = roadPath(mains.map((p) => ({ x: p.x, y: p.y })));
   const walked = roadPath(mains.slice(0, Math.max(doneUpTo, 0) + 1).map((p) => ({ x: p.x, y: p.y })));
 
+  const camY = cam;
   const worldStyle: CSSProperties = {
     width,
     height: worldH,
     transformOrigin: `50% ${camY}px`,
     transform: `translate3d(0, ${sceneH * SCENE_FOCUS - camY}px, 0) rotateX(${TILT}deg)`,
-    transition: dragging ? "none" : "transform 650ms cubic-bezier(0.22, 0.8, 0.3, 1)",
   };
 
-  // only stand up the things near the camera
-  const visible = (y: number) => y < camY + 700 && y > camY - 2600;
+  // where a spot on the ground lands on screen, the same maths the browser
+  // does for the tilted world. stops are drawn flat on top in that spot, so
+  // they never slice into the road the way upright 3d planes can.
+  const ox = width / 2;
+  const oy = sceneH * ORIGIN_Y;
+  const project = (x: number, y: number) => {
+    const dy = y - camY;
+    const X = x;
+    const Y = sceneH * SCENE_FOCUS + dy * Math.cos(RAD);
+    const Z = dy * Math.sin(RAD);
+    if (Z > PERSPECTIVE * 0.8) return null;
+    const k = PERSPECTIVE / (PERSPECTIVE - Z);
+    return { x: ox + (X - ox) * k, y: oy + (Y - oy) * k, k };
+  };
+
+  const billboards = placed
+    .map((p) => ({ p, at: project(p.x, p.y) }))
+    .filter((b): b is { p: Placed; at: { x: number; y: number; k: number } } => !!b.at && b.at.y > -60 && b.at.y < sceneH + 260);
 
   return (
     <div className="relative">
       <div
         ref={sceneRef}
         className={`hf-path-scene relative h-[560px] overflow-hidden rounded-[2rem] md:h-[640px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        style={{ perspective: `${PERSPECTIVE}px`, perspectiveOrigin: `50% ${ORIGIN_Y * 100}%` }}
         tabIndex={0}
         role="region"
-        aria-label="your learning path. use the arrow keys to travel along it."
-        onKeyDown={onKeyDown}
+        aria-label="your learning path. arrow keys move between stops."
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
         <div className="hf-path-sky" aria-hidden />
-        <div className="hf-path-world" style={worldStyle}>
+        <div className="hf-path-world" style={worldStyle} aria-hidden>
           {/* each unit gets its own patch of colour on the ground */}
           {units.map((u) => (
             <div
               key={u.id}
               className="hf-path-zone"
-              aria-hidden
               style={{
                 top: u.top - 120,
                 height: u.bottom - u.top + 240,
@@ -213,65 +344,79 @@ export function PathWorld({ nodes, selectedId, currentId, mastery, wearing, onSe
             />
           ))}
           {units.map((u) => (
-            <p key={`${u.id}-label`} className="hf-path-ground-text" style={{ top: u.bottom + 70 }} aria-hidden>
+            <p key={`${u.id}-label`} className="hf-path-ground-text" style={{ top: u.bottom + 70 }}>
               <span>unit {u.index + 1}</span>
               {u.title}
             </p>
           ))}
 
-          <svg className="absolute inset-0" width={width} height={worldH} aria-hidden>
-            <path d={road} className="hf-road-edge" />
-            <path d={road} className="hf-road" />
-            <path d={road} className="hf-road-line" />
-            {walked && <path d={walked} className="hf-road-walked" />}
+          <svg className="absolute inset-0" width={width} height={worldH}>
             {placed
               .filter((p) => p.kind === "side")
               .map((p) => {
                 const anchor = mains.filter((m) => m.order <= p.order).pop();
                 if (!anchor) return null;
+                const d = `M ${anchor.x} ${anchor.y} Q ${(anchor.x + p.x) / 2} ${anchor.y - 20}, ${p.x} ${p.y}`;
                 return (
-                  <path
-                    key={`side-${p.id}`}
-                    d={`M ${anchor.x} ${anchor.y} Q ${(anchor.x + p.x) / 2} ${anchor.y - 20}, ${p.x} ${p.y}`}
-                    className="hf-road-side"
-                  />
+                  <g key={`side-${p.id}`}>
+                    <path d={d} className="hf-road-side-edge" />
+                    <path d={d} className="hf-road-side" />
+                  </g>
                 );
               })}
+            <path d={road} className="hf-road-edge" />
+            <path d={road} className="hf-road" />
+            <path d={road} className="hf-road-line" />
+            {walked && <path d={walked} className="hf-road-walked" />}
+            {placed
+              .filter((p) => p.kind === "milestone")
+              .map((p) => (
+                <ellipse key={`plaza-${p.id}`} cx={p.x} cy={p.y} rx={150} ry={64} className="hf-road-plaza" />
+              ))}
+            {placed.map((p) => (
+              <ellipse key={`shadow-${p.id}`} cx={p.x} cy={p.y} rx={p.kind === "milestone" ? 110 : 42} ry={p.kind === "milestone" ? 26 : 16} className="hf-road-shadow" />
+            ))}
           </svg>
 
-          {current && <div className="hf-path-pulse" style={{ left: current.x, top: current.y }} aria-hidden />}
+          {current && <div className="hf-path-pulse" style={{ left: current.x, top: current.y }} />}
+        </div>
 
-          {placed.filter((p) => visible(p.y)).map((p) => (
-            <div key={p.id} className="hf-billboard" style={{ left: p.x, top: p.y }}>
-              <div className="hf-billboard-up" style={{ transform: `translate(-50%, -100%) rotateX(${-TILT}deg)` }}>
-                <Stop
-                  node={p}
-                  selected={p.id === selectedId}
-                  current={p.id === current?.id}
-                  stars={lessonStars(p, mastery)}
-                  wearing={wearing}
-                  onClick={() => choose(p)}
-                />
-              </div>
-              <div className="hf-stop-shadow" aria-hidden />
+        {/* stops, sorted so the nearer ones always sit in front */}
+        <div className="absolute inset-0 z-10">
+          {billboards.map(({ p, at }) => (
+            <div
+              key={p.id}
+              className="hf-billboard"
+              style={{
+                left: at.x,
+                top: at.y,
+                zIndex: Math.round(at.y) + 1000,
+                transform: `translate(-50%, -100%) scale(${at.k.toFixed(4)})`,
+                opacity: Math.max(0, Math.min(1, (at.k - 0.42) / 0.22)),
+              }}
+            >
+              <Stop
+                node={p}
+                selected={p.id === selectedId}
+                current={p.id === current?.id}
+                stars={lessonStars(p, mastery)}
+                wearing={wearing}
+                onClick={() => choose(p)}
+              />
             </div>
           ))}
         </div>
-        <div className="hf-path-fog" aria-hidden />
+        <div className="hf-path-fog z-20" aria-hidden />
 
-        <div className="pointer-events-none absolute left-4 top-4 flex flex-col gap-1 text-xs text-ink-soft md:left-6 md:top-6">
-          <span className="rounded-full bg-white/80 px-3 py-1 font-medium shadow-soft backdrop-blur">
-            scroll or drag to travel
+        <div className="pointer-events-none absolute left-4 top-4 z-30 flex flex-col gap-1 text-xs text-ink-soft md:left-6 md:top-6">
+          <span className="hf-path-hint">
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> or scroll to travel
           </span>
         </div>
       </div>
 
-      <UnitRail
-        units={units}
-        camY={camY}
-        onJump={(y) => setCam(clamp(y))}
-        onHome={() => current && setCam(current.y)}
-      />
+      <UnitRail units={units} camY={camY} onJump={(y) => goTo(y)} onHome={() => current && goTo(current.y)} />
     </div>
   );
 }
@@ -282,7 +427,7 @@ function UnitRail({
   onJump,
   onHome,
 }: {
-  units: { id: string; title: string; index: number; tint: PathNode["unit"]["tint"]; top: number; bottom: number }[];
+  units: Zone[];
   camY: number;
   onJump: (y: number) => void;
   onHome: () => void;
@@ -345,7 +490,7 @@ function Stop({
 
   if (node.kind === "milestone") {
     return (
-      <button type="button" onClick={onClick} className={`hf-gate ${locked ? "hf-gate-locked" : ""} ${selected ? "hf-stop-selected" : ""}`} aria-label={`milestone: ${node.unit.title}. reward: ${node.unit.reward.name}`}>
+      <button type="button" data-stop={node.id} onClick={onClick} className={`hf-gate ${locked ? "hf-gate-locked" : ""} ${selected ? "hf-stop-selected" : ""}`} aria-label={`milestone: ${node.unit.title}. reward: ${node.unit.reward.name}`}>
         <span className="hf-gate-pillar" style={{ background: `linear-gradient(180deg, ${tint.jelly[0]}, ${tint.jelly[1]})` }} />
         <span className="hf-gate-banner">
           <BuddyFigure size={46} face={done ? "happy" : "open"} act={done ? "dance" : "idle"} wear={node.unit.reward.accessory} />
@@ -383,6 +528,7 @@ function Stop({
         )}
         <button
           type="button"
+          data-stop={node.id}
           onClick={onClick}
           aria-label={`${node.routine?.name ?? node.id}${done ? ", done" : locked ? ", locked" : ""}`}
           className={`hf-stop hf-stop-${node.kind} ${locked ? "hf-stop-locked" : ""} ${done ? "hf-stop-done" : ""} ${selected ? "hf-stop-selected" : ""}`}

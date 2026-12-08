@@ -2,17 +2,18 @@
 
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { currentLanguage } from "@/lib/sign-language";
 import {
   compareNormalized,
   normalizeLandmarks,
   type CompareResult,
 } from "@/modules/mirror/comparator";
-import { WORD_GESTURES } from "@/modules/mirror/gestures";
+import type { WordGestureId } from "@/modules/mirror/gestures";
 import { handsForMode, readHands, type HandMode, type TrackedHand } from "@/modules/mirror/hands";
 import { createHandLandmarker } from "@/modules/mirror/landmarkerConfig";
 import type { Landmark } from "@/modules/mirror/landmarks";
 import { readSign, type HandReading } from "@/modules/mirror/scoring";
-import { TWO_HAND_LIST, type SignId } from "@/modules/mirror/signs";
+import { referenceFor, TWO_HAND_LIST, type SignId } from "@/modules/mirror/signs";
 
 const LIVE_THRESHOLD = 0.5;
 const SWAP_AFTER_FRAMES = 2;
@@ -21,7 +22,28 @@ const ACCURACY_WINDOW = 4;
 // second hand drifting into frame doesn't hijack an ordinary sign
 const TWO_HAND_MARGIN = 0.03;
 
-const WORD_ENTRIES = Object.entries(WORD_GESTURES) as [SignId, readonly Landmark[]][];
+// the words live mode listens for. a focused set keeps lookalike shapes
+// from tripping each other up; it covers what most sentences need.
+export const LIVE_VOCAB: WordGestureId[] = [
+  "hello", "thank_you", "please", "sorry", "yes", "no", "good", "bad", "name", "welcome", "nice_to_meet",
+  "me", "you", "we", "who", "what", "when", "where", "why", "how",
+  "want", "need", "like", "love", "help", "know", "think", "understand", "learn", "sign", "see",
+  "water", "food", "eat", "drink", "more", "finished", "stop", "wait", "bathroom", "sleep", "play", "go", "come",
+  "happy", "sad", "tired", "scared", "angry", "excited", "sick",
+  "mom", "dad", "friend", "family", "teacher", "baby",
+  "home", "school", "work", "store",
+  "now", "today", "tomorrow", "yesterday", "morning", "night", "again", "later",
+  "dog", "cat", "book", "music", "phone",
+];
+
+let entriesFor: { lang: string; entries: [SignId, readonly Landmark[]][] } | null = null;
+function wordEntries(): [SignId, readonly Landmark[]][] {
+  const lang = currentLanguage();
+  if (entriesFor?.lang !== lang) {
+    entriesFor = { lang, entries: LIVE_VOCAB.map((id) => [id, referenceFor(id)]) };
+  }
+  return entriesFor.entries;
+}
 
 export type LiveMatch = {
   gestureId: SignId;
@@ -43,7 +65,7 @@ const EMPTY: LiveFrame = { hands: [], ignored: [], match: null, wrongHand: false
 function bestOneHand(hand: TrackedHand): LiveMatch | null {
   const normalized = normalizeLandmarks(hand.landmarks);
   let best: LiveMatch | null = null;
-  for (const [gid, ref] of WORD_ENTRIES) {
+  for (const [gid, ref] of wordEntries()) {
     const result = compareNormalized(normalized, ref);
     if (result.accuracy >= LIVE_THRESHOLD && (!best || result.accuracy > best.accuracy)) {
       best = { gestureId: gid, accuracy: result.accuracy, result };

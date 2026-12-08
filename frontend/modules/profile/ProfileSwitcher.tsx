@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { selectSession, useAuthStore, useHydrated } from "@/lib/auth-store";
 import { selectCurrentProfile, useAppStore } from "@/lib/store";
+import { Icon } from "@/components/icons";
 import { signOut } from "@/modules/auth/session";
 import type { Profile } from "@/services/api";
 import { AVATAR_BG, initialOf } from "./avatar";
@@ -41,11 +42,11 @@ export function ProfileSwitcher() {
   return (
     <>
       {hydrated && !session && (
-        <Link
-          href="/login"
-          className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-soft md:inline-flex"
-        >
-          sign in
+        <Link href="/login" className="hf-signin hidden md:inline-flex" aria-label="sign in" title="sign in to keep your progress everywhere">
+          <span className="hf-signin-hand" aria-hidden>
+            <Icon name="wave" size={18} />
+          </span>
+          <span className="hf-signin-label">sign in</span>
         </Link>
       )}
       <div ref={anchorRef} className="relative">
@@ -54,7 +55,7 @@ export function ProfileSwitcher() {
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="menu"
           aria-expanded={open}
-          className="flex items-center gap-2 rounded-full border border-ink/5 bg-surface px-2 py-1.5 pr-3 transition hover:border-ink/10"
+          className="hf-chip gap-2 !py-1 !pl-1 pr-2.5"
         >
           <AvatarDot profile={current} size="sm" />
           <span className="hidden text-sm font-medium text-ink md:inline">
@@ -66,7 +67,7 @@ export function ProfileSwitcher() {
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-[calc(100%+6px)] z-40 w-72 overflow-hidden rounded-2xl border border-ink/5 bg-white shadow-soft"
+            className="hf-mega hf-pop !left-auto right-0 !w-72 overflow-hidden !p-0"
           >
             {account && (
               <div className="border-b border-ink/5 px-4 py-3">

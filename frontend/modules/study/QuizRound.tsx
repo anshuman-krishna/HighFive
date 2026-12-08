@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { useJourney } from "@/lib/journey";
+import { useRewards } from "@/lib/rewards";
+import { play } from "@/lib/sfx";
 import { useAppStore } from "@/lib/store";
 import { BuddyFigure } from "@/modules/buddy/BuddyFigure";
 import { recordStudySession } from "@/services/api";
@@ -84,6 +86,10 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
   useEffect(() => {
     if (!finished || questions.length === 0) return;
     onRoundComplete?.();
+    const perfect = score === questions.length;
+    useRewards.getState().earn(perfect ? 15 : 5, perfect ? "perfect quiz" : "quiz round");
+    if (perfect) useRewards.getState().notePerfectQuiz();
+    play(perfect ? "fanfare" : "coin");
     if (profileId) {
       void recordStudySession({
         profileId,
@@ -164,6 +170,7 @@ export function QuizRound({ deck, profileId, onRoundComplete }: Props) {
     setBestCombo((b) => Math.max(b, nextCombo));
     if (correct) setPoints((p) => p + 10 * Math.min(3, nextCombo));
     setResults((r) => [...r, correct]);
+    play(correct ? "pop" : "wrong");
     useAppStore.getState().setMascotMood(correct ? "happy" : "encouraging");
     if (correct) useJourney.getState().bump("quiz5");
   };

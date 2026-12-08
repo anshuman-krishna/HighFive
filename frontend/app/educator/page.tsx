@@ -14,6 +14,7 @@ import {
   fetchProgress,
   type Profile,
 } from "@/services/api";
+import { PageHero } from "@/components/PageHero";
 
 export default function EducatorPage() {
   const router = useRouter();
@@ -69,16 +70,10 @@ export default function EducatorPage() {
 
   return (
     <div className="container-page flex flex-col gap-8 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-ink-faint">educator</p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">
-          coaching view
-        </h1>
-        <p className="max-w-2xl text-ink-soft">
-          pick a learner to see where they shine and where they drift. data comes from recorded
-          sessions, the longer they practise, the richer this view gets.
-        </p>
-      </header>
+      <PageHero icon="school" tint="sky" kicker="educator" title="coaching view" mark="coaching">
+        pick a learner to see where they shine and where they drift. it&apos;s built from recorded sessions, so the longer they
+        practise, the richer it gets.
+      </PageHero>
 
       <ProfilePicker
         profiles={profiles}

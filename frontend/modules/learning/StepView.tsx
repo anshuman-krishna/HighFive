@@ -11,6 +11,7 @@ import { AccuracyBadge } from "@/modules/mirror/AccuracyBadge";
 import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
 import { isTwoHand, signTitle } from "@/modules/mirror/signs";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
+import { preferredSide } from "@/modules/mirror/view";
 import { useAppStore, useStepMachineState } from "@/lib/store";
 import type { Routine, RoutineStep } from "@/services/api";
 import {
@@ -219,6 +220,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
                 <GhostHand
                   gestureId={gestureId}
                   userLandmarks={tracker.frame.landmarks}
+                  side={tracker.frame.hands.find((h) => h.landmarks === tracker.frame.landmarks)?.side ?? preferredSide(handMode)}
                   visible={showGhost}
                 />
                 <SkeletonOverlay

@@ -47,6 +47,7 @@ export default function LearnPage() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [milestone, setMilestone] = useState<Unit | null>(null);
   const [homeSignal, setHomeSignal] = useState(0);
+  const pathScope = useRef<HTMLDivElement>(null);
 
   const stepIndex = useStepMachineState((s) => s.stepIndex);
   const stepCount = useStepMachineState((s) => s.stepCount);
@@ -223,9 +224,10 @@ export default function LearnPage() {
       </div>
 
       {view === "path" ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div ref={pathScope} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-4">
             <PathWorld
+              keyScope={pathScope}
               nodes={nodes}
               selectedId={focus?.id ?? null}
               currentId={current?.id ?? null}

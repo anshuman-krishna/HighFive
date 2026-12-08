@@ -11,13 +11,15 @@ type Props = {
   className?: string;
   /** something earned on the path */
   wear?: Accessory | null;
+  /** a colour bought in the shop */
+  skin?: string | null;
 };
 
 /**
  * hiffy: a pebble-shaped buddy with a visor face, a glowing antenna bead and
  * two mitten hands, so it can sign (and high five) along with you.
  */
-export function BuddyFigure({ act = "idle", face = "open", size = 84, className = "", wear = null }: Props) {
+export function BuddyFigure({ act = "idle", face = "open", size = 84, className = "", wear = null, skin = null }: Props) {
   const uid = useId().replace(/:/g, "");
   const body = `hf-body-${uid}`;
   const visor = `hf-visor-${uid}`;
@@ -28,7 +30,7 @@ export function BuddyFigure({ act = "idle", face = "open", size = 84, className 
       width={size}
       height={size}
       viewBox="0 0 120 120"
-      className={`hf-bot ${className}`}
+      className={`hf-bot ${skin ? `hf-skin-${skin.replace("hiffy-", "")}` : ""} ${className}`}
       data-act={act}
       data-face={face}
       aria-hidden

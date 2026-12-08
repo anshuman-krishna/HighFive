@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/Button";
-import { GESTURE_LIST, type GestureId } from "@/modules/mirror/gestures";
+import { GESTURE_LIST, GESTURES, type GestureId } from "@/modules/mirror/gestures";
+import { englishTitle, signHint } from "@/modules/mirror/signs";
 import { GestureSelector } from "@/modules/routine-builder/GestureSelector";
 import { RoutinePreview } from "@/modules/routine-builder/RoutinePreview";
 import { StepBuilder } from "@/modules/routine-builder/StepBuilder";
@@ -17,10 +18,11 @@ import {
   type RoutineStep,
 } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
+import { PageHero } from "@/components/PageHero";
 
 const MAX_STEPS = 6;
 
-const VALID_GESTURE_IDS: ReadonlySet<string> = new Set(GESTURE_LIST.map((g) => g.id));
+const VALID_GESTURE_IDS: ReadonlySet<string> = new Set(Object.keys(GESTURES));
 
 function partitionSteps(steps: RoutineStep[]): {
   valid: RoutineStep[];
@@ -84,14 +86,13 @@ function CreateRoutineInner() {
   const handleAdd = useCallback(
     (gestureId: GestureId) => {
       if (steps.length >= MAX_STEPS) return;
-      const meta = GESTURE_LIST.find((g) => g.id === gestureId);
-      if (!meta) return;
+      if (!VALID_GESTURE_IDS.has(gestureId)) return;
       setSteps((prev) => [
         ...prev,
         {
           gesture_id: gestureId,
-          prompt: `sign '${meta.title}'`,
-          hint: meta.hint,
+          prompt: `sign '${englishTitle(gestureId)}'`,
+          hint: GESTURE_LIST.find((g) => g.id === gestureId)?.hint ?? signHint(gestureId),
         },
       ]);
     },
@@ -157,16 +158,9 @@ function CreateRoutineInner() {
 
   return (
     <div className="container-page flex flex-col gap-8 py-12">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-ink-faint">{editId ? "edit routine" : "new routine"}</p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">
-          {editId ? "edit your routine" : "build a routine"}
-        </h1>
-        <p className="max-w-2xl text-ink-soft">
-          pick 2–6 gestures, name it, and save. your custom routine shows up alongside the defaults
-          on the learn page.
-        </p>
-      </header>
+      <PageHero icon="pencil" tint="lilac" kicker={editId ? "edit lesson" : "make a lesson"} title={editId ? "edit your lesson" : "build your own lesson"} mark={editId ? "your lesson" : "your own"}>
+        pick 2 to 6 signs, give it a name and save. it shows up next to the built-in lessons on your path.
+      </PageHero>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-6">
@@ -189,7 +183,7 @@ function CreateRoutineInner() {
                 maxLength={400}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="a short note about what this routine covers"
+                placeholder="a short note about what this lesson covers"
                 className="rounded-xl border border-ink/10 bg-surface-muted px-4 py-2 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
               />
             </label>
@@ -229,7 +223,7 @@ function CreateRoutineInner() {
                 ? "saving…"
                 : editId
                   ? "update routine"
-                  : "save routine"}
+                  : "save lesson"}
             </Button>
             <Button variant="ghost" size="lg" onClick={() => router.push("/learn")}>
               cancel

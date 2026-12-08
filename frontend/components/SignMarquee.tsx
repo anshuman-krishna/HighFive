@@ -1,5 +1,8 @@
+"use client";
+
 import { HandGlyph, TINTS, type Tint } from "@/components/depth/Squircle3D";
 import { GESTURE_LIST } from "@/modules/mirror/gestures";
+import { signTitle } from "@/modules/mirror/signs";
 
 const ROW = GESTURE_LIST.slice(0, 16);
 const TINT_CYCLE: Tint[] = ["coral", "mint", "lilac", "sun", "peri"];
@@ -23,7 +26,7 @@ export function SignMarquee({ className = "" }: { className?: string }) {
                     <span className="hf-conveyor-icon" style={{ background: `linear-gradient(150deg, ${tint.jelly[0]}, ${tint.jelly[1]})` }}>
                       <HandGlyph sign={g.id} stroke="rgba(255,255,255,0.95)" dot="#ffffff" width={3} />
                     </span>
-                    <span className="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">{g.title}</span>
+                    <span className="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">{signTitle(g.id)}</span>
                   </li>
                 );
               })}

@@ -1,5 +1,11 @@
-import { GESTURES, type GestureId } from "@/modules/mirror/gestures";
+"use client";
+
+import { useHandMode } from "@/lib/hand-mode";
+import { useMounted } from "@/lib/journey";
+import type { GestureId } from "@/modules/mirror/gestures";
 import { HAND_CONNECTIONS } from "@/modules/mirror/landmarks";
+import { referenceFor } from "@/modules/mirror/signs";
+import { preferredSide, shapeFor } from "@/modules/mirror/view";
 
 type Props = {
   gestureId: GestureId;
@@ -11,7 +17,10 @@ const FINGERTIPS = new Set([4, 8, 12, 16, 20]);
 const PAD = 0.3;
 
 export function HandDiagram({ gestureId, className = "", label }: Props) {
-  const pts = GESTURES[gestureId];
+  const mode = useHandMode((s) => s.mode);
+  const mounted = useMounted();
+  // drawn as you'd see your own hand in the camera; flips for left-hand mode
+  const pts = shapeFor(referenceFor(gestureId), mounted ? preferredSide(mode) : "right");
 
   let minX = Infinity;
   let maxX = -Infinity;

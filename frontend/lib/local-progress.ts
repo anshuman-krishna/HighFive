@@ -85,6 +85,7 @@ export function localProgressResult(
     xp_into_level: totalXp - floor,
     xp_to_next_level: Math.max(xpForLevel(level + 1) - floor, 1),
     daily_goal: daily,
+    xp_by_day: { ...(base.xp_by_day ?? {}), [today]: (base.xp_by_day?.[today] ?? 0) + gained },
   };
 
   return { summary, xp_gained: gained, new_achievements: [], leveled_up: level > base.level };

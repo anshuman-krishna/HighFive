@@ -77,6 +77,11 @@ class ProfileState:
     accuracy_sum: float = 0.0
     best_accuracy: float = 0.0
     tz_offset_minutes: int = 0
+    # xp earned per local day, for weekly leagues and the streak calendar
+    xp_by_day: dict[date, int] = field(default_factory=dict)
+
+
+XP_HISTORY_DAYS = 35
 
 
 class ProgressService:
@@ -123,6 +128,7 @@ class ProgressService:
         today = _local_day(record.created_at, record.tz_offset_minutes)
         self._bump_streak(state, today)
 
+        xp_before = state.total_xp
         if record.succeeded:
             best = self._sign_best[record.profile_id]
             best[record.gesture_id] = max(best.get(record.gesture_id, 0.0), round(record.accuracy, 4))
@@ -134,6 +140,9 @@ class ProgressService:
         if completed_routine:
             self._completed_routines[record.profile_id].add(record.routine_id)
             state.total_xp += XP_PER_ROUTINE
+
+        # every attempt marks the day as active, even one that earned nothing
+        state.xp_by_day[today] = state.xp_by_day.get(today, 0) + (state.total_xp - xp_before)
 
         self._check_achievements(state, record, completed_routine)
         return record
@@ -204,6 +213,11 @@ class ProgressService:
                 date=today,
             ),
             streak_days=streak,
+            xp_by_day={
+                d.isoformat(): xp
+                for d, xp in sorted(state.xp_by_day.items())
+                if d > today - timedelta(days=XP_HISTORY_DAYS)
+            },
         )
 
 

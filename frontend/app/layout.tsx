@@ -3,8 +3,12 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
+import { ClickSparks } from "@/components/ClickSparks";
+import { LanguageScope } from "@/components/LanguageScope";
+import { LanguageSlider } from "@/components/nav/LanguageSlider";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
 import { RebuildNotice } from "@/components/RebuildNotice";
+import { LsfNotice } from "@/components/LsfNotice";
 import { RouteFade } from "@/components/RouteFade";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { SignMark } from "@/components/SignMark";
@@ -14,6 +18,7 @@ import { HUD } from "@/modules/gamification/HUD";
 import { ProfileSwitcher } from "@/modules/profile/ProfileSwitcher";
 import { Providers } from "./providers";
 import "./globals.css";
+import "./toybox.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -64,13 +69,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <AmbientBackdrop />
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
+            <LsfNotice />
             <main id="main" className="flex-1">
-              <RouteFade>{children}</RouteFade>
+              <LanguageScope>
+                <RouteFade>{children}</RouteFade>
+              </LanguageScope>
             </main>
             <SiteFooter />
           </div>
           <GamificationLayer />
           <RebuildNotice />
+          <ClickSparks />
           <ServiceWorkerRegistration />
         </Providers>
       </body>
@@ -80,25 +89,30 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(26,29,38,0.04)] backdrop-blur-xl">
-      <div className="container-page relative flex h-16 items-center gap-4 lg:gap-6">
-        <Link
-          href="/"
-          className="group flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight"
-        >
-          <SignMark size={30} className="transition-transform group-hover:-rotate-6" />
-          <span>
-            High<span className="text-brand-500">Five</span>
-          </span>
-        </Link>
-        <DesktopNav />
-        <div className="ml-auto flex items-center gap-2 md:gap-3">
-          <NetworkIndicator />
-          <HUD />
-          <div data-tour="profile" className="flex items-center gap-2">
-            <ProfileSwitcher />
+    <header className="hf-header sticky top-0 z-30">
+      <div className="container-page">
+        <div className="hf-dock">
+          <Link href="/" className="hf-brand group" aria-label="HighFive home">
+            <SignMark size={34} className="hf-brand-mark" />
+            <span className="hf-brand-word">
+              High<span>Five</span>
+            </span>
+          </Link>
+          <DesktopNav />
+          <div className="ml-auto flex items-center gap-1.5 md:gap-2">
+            <NetworkIndicator />
+            <span className="hidden sm:inline-flex" data-tour="language">
+              <LanguageSlider />
+            </span>
+            <span className="sm:hidden">
+              <LanguageSlider compact />
+            </span>
+            <HUD />
+            <div data-tour="profile" className="flex items-center gap-2">
+              <ProfileSwitcher />
+            </div>
+            <MobileNav />
           </div>
-          <MobileNav />
         </div>
       </div>
     </header>

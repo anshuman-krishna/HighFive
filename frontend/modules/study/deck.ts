@@ -1,6 +1,8 @@
 import {
   ALPHABET_LIST,
   GESTURE_LIST,
+  NUMBER_LIST,
+  type NumberGestureId,
   type GestureId,
   type LetterGestureId,
   type WordGestureId,
@@ -29,9 +31,18 @@ export type StudyDeckId =
   | "alphabet-n-z"
   | "vowels"
   | "word-review"
-  | "everything";
+  | "everything"
+  | "numbers"
+  | "colours"
+  | "questions"
+  | "people-around"
+  | "doing-words"
+  | "food-and-drink"
+  | "out-and-about"
+  | "zoo-and-sky"
+  | "safety";
 
-export type StudyCardKind = "word" | "letter";
+export type StudyCardKind = "word" | "letter" | "number";
 
 export type StudyCardData = {
   id: GestureId;
@@ -51,6 +62,94 @@ export type StudyDeck = {
 };
 
 const WORD_SYMBOLS: Record<WordGestureId, string> = {
+  boy: "👦",
+  girl: "👧",
+  man: "👨‍🦱",
+  woman: "👩‍🦰",
+  brother: "🧒",
+  sister: "👧🏽",
+  grandma: "👵",
+  grandpa: "👴",
+  teacher: "🧑‍🏫",
+  me: "🙋",
+  you: "🫵",
+  we: "👥",
+  who: "🕵️",
+  what: "🤷",
+  when: "🕰️",
+  why: "🤔",
+  how: "🛠️",
+  excited: "🤩",
+  proud: "🦁",
+  sick: "🤒",
+  bored: "🥱",
+  nervous: "😬",
+  calm: "😌",
+  surprised: "😮",
+  milk: "🥛",
+  apple: "🍏",
+  cookie: "🍪",
+  pizza: "🍕",
+  juice: "🧃",
+  bread: "🍞",
+  candy: "🍬",
+  red: "🟥",
+  blue: "🟦",
+  green: "🟩",
+  yellow: "🟨",
+  purple: "🟪",
+  color_orange: "🟧",
+  black: "⬛",
+  white: "⬜",
+  pink: "🌸",
+  brown: "🟫",
+  learn: "🧠",
+  work: "💼",
+  know: "💡",
+  think: "💭",
+  understand: "👌",
+  see: "👀",
+  sign: "🤟",
+  read: "📚",
+  write: "✏️",
+  walk: "🚶",
+  run: "🏃‍♀️",
+  give: "🎁",
+  make: "🔨",
+  need: "📌",
+  store: "🛒",
+  hospital: "🏥",
+  park: "🌳",
+  library: "🏛️",
+  restaurant: "🍝",
+  tomorrow: "➡️",
+  yesterday: "⬅️",
+  week: "📅",
+  later: "⏰",
+  afternoon: "🌤️",
+  bird: "🐦",
+  horse: "🐴",
+  cow: "🐮",
+  bear: "🐻",
+  rabbit: "🐰",
+  monkey: "🐵",
+  elephant: "🐘",
+  snow: "☃️",
+  wind: "🌬️",
+  tree: "🌲",
+  flower: "🌷",
+  welcome: "🤗",
+  excuse_me: "🙇",
+  nice_to_meet: "🤝🏽",
+  phone: "📱",
+  computer: "💻",
+  shoes: "👟",
+  clothes: "👕",
+  careful: "⚠️",
+  police: "👮",
+  fire: "🧯",
+  lost: "🧭",
+  call: "☎️",
   hello: "👋",
   thank_you: "💛",
   please: "🙏",
@@ -141,9 +240,18 @@ function letterCard(id: LetterGestureId, deck: StudyDeckId): StudyCardData {
   };
 }
 
+function numberCard(id: NumberGestureId, deck: StudyDeckId): StudyCardData {
+  const entry = NUMBER_LIST.find((n) => n.id === id);
+  return { id, term: entry?.digit ?? id, symbol: entry?.digit ?? "#", clue: entry?.hint ?? "", deck, kind: "number" };
+}
+
 function cardsFor(ids: readonly GestureId[], deck: StudyDeckId): StudyCardData[] {
   return ids.map((id) =>
-    LETTER_IDS.has(id) ? letterCard(id as LetterGestureId, deck) : wordCard(id as WordGestureId, deck),
+    LETTER_IDS.has(id)
+      ? letterCard(id as LetterGestureId, deck)
+      : id.startsWith("num_")
+        ? numberCard(id as NumberGestureId, deck)
+        : wordCard(id as WordGestureId, deck),
   );
 }
 
@@ -151,6 +259,62 @@ const ALL_WORDS = Object.keys(WORD_SYMBOLS) as WordGestureId[];
 const ALL_LETTERS = ALPHABET_LIST.map((e) => e.id);
 
 const THEMES: { id: StudyDeckId; title: string; blurb: string; accent: string; ids: WordGestureId[] }[] = [
+  {
+    id: "colours",
+    title: "colours",
+    blurb: "red, blue, green and the rest of the box of crayons.",
+    accent: "bg-accent-sun",
+    ids: ["red", "blue", "green", "yellow", "purple", "color_orange", "pink", "brown", "black", "white"],
+  },
+  {
+    id: "questions",
+    title: "question words",
+    blurb: "who, what, when, where, why and how. ask anything.",
+    accent: "bg-accent-lilac",
+    ids: ["who", "what", "when", "where", "why", "how"],
+  },
+  {
+    id: "people-around",
+    title: "people around you",
+    blurb: "brothers, sisters, grandparents, teachers, and you and me.",
+    accent: "bg-accent-peach",
+    ids: ["me", "you", "we", "boy", "girl", "man", "woman", "brother", "sister", "grandma", "grandpa", "teacher"],
+  },
+  {
+    id: "doing-words",
+    title: "doing words",
+    blurb: "learn, think, read, write, walk, run. the verbs you'll use every day.",
+    accent: "bg-accent-mint",
+    ids: ["learn", "work", "know", "think", "understand", "see", "sign", "read", "write", "walk", "run", "give", "make", "need"],
+  },
+  {
+    id: "food-and-drink",
+    title: "food and drink",
+    blurb: "milk, apples, cookies and pizza. snack time, in sign.",
+    accent: "bg-accent-peach",
+    ids: ["milk", "apple", "cookie", "pizza", "juice", "bread", "candy", "water", "eat", "drink"],
+  },
+  {
+    id: "out-and-about",
+    title: "out and about",
+    blurb: "the store, the park, the library, and when you're going.",
+    accent: "bg-brand-100",
+    ids: ["store", "hospital", "park", "library", "restaurant", "tomorrow", "yesterday", "week", "later", "afternoon"],
+  },
+  {
+    id: "zoo-and-sky",
+    title: "zoo, trees and sky",
+    blurb: "birds, bears, elephants, snow and wind.",
+    accent: "bg-accent-mint",
+    ids: ["bird", "horse", "cow", "bear", "rabbit", "monkey", "elephant", "snow", "wind", "tree", "flower"],
+  },
+  {
+    id: "safety",
+    title: "staying safe",
+    blurb: "careful, help, police, fire, lost. the signs you hope you never need.",
+    accent: "bg-accent-sun",
+    ids: ["careful", "help", "police", "fire", "lost", "call", "pain", "sick", "stop"],
+  },
   {
     id: "basics",
     title: "everyday basics",
@@ -321,11 +485,18 @@ export const STUDY_DECKS: StudyDeck[] = [
     cards: cardsFor(ALL_WORDS, "word-review"),
   },
   {
+    id: "numbers",
+    title: "counting 0 to 10",
+    blurb: "every number from zero to ten, one hand each.",
+    accent: "bg-accent-lilac",
+    cards: cardsFor(NUMBER_LIST.map((n) => n.id), "numbers"),
+  },
+  {
     id: "everything",
     title: "the whole library",
     blurb: "words and letters together, every card there is. the full workout.",
     accent: "bg-brand-500",
-    cards: cardsFor([...ALL_WORDS, ...ALL_LETTERS], "everything"),
+    cards: cardsFor([...ALL_WORDS, ...ALL_LETTERS, ...NUMBER_LIST.map((n) => n.id)], "everything"),
   },
 ];
 

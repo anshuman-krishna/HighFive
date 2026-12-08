@@ -60,7 +60,95 @@ export type WordGestureId =
   | "car"
   | "open"
   | "big"
-  | "small";
+  | "small"
+  | "boy"
+  | "girl"
+  | "man"
+  | "woman"
+  | "brother"
+  | "sister"
+  | "grandma"
+  | "grandpa"
+  | "teacher"
+  | "me"
+  | "you"
+  | "we"
+  | "who"
+  | "what"
+  | "when"
+  | "why"
+  | "how"
+  | "excited"
+  | "proud"
+  | "sick"
+  | "bored"
+  | "nervous"
+  | "calm"
+  | "surprised"
+  | "milk"
+  | "apple"
+  | "cookie"
+  | "pizza"
+  | "juice"
+  | "bread"
+  | "candy"
+  | "red"
+  | "blue"
+  | "green"
+  | "yellow"
+  | "purple"
+  | "color_orange"
+  | "black"
+  | "white"
+  | "pink"
+  | "brown"
+  | "learn"
+  | "work"
+  | "know"
+  | "think"
+  | "understand"
+  | "see"
+  | "sign"
+  | "read"
+  | "write"
+  | "walk"
+  | "run"
+  | "give"
+  | "make"
+  | "need"
+  | "store"
+  | "hospital"
+  | "park"
+  | "library"
+  | "restaurant"
+  | "tomorrow"
+  | "yesterday"
+  | "week"
+  | "later"
+  | "afternoon"
+  | "bird"
+  | "horse"
+  | "cow"
+  | "bear"
+  | "rabbit"
+  | "monkey"
+  | "elephant"
+  | "snow"
+  | "wind"
+  | "tree"
+  | "flower"
+  | "welcome"
+  | "excuse_me"
+  | "nice_to_meet"
+  | "phone"
+  | "computer"
+  | "shoes"
+  | "clothes"
+  | "careful"
+  | "police"
+  | "fire"
+  | "lost"
+  | "call";
 
 export type LetterGestureId =
   | "letter_a" | "letter_b" | "letter_c" | "letter_d" | "letter_e"
@@ -70,7 +158,20 @@ export type LetterGestureId =
   | "letter_u" | "letter_v" | "letter_w" | "letter_x" | "letter_y"
   | "letter_z";
 
-export type GestureId = WordGestureId | LetterGestureId;
+export type NumberGestureId =
+  | "num_0"
+  | "num_1"
+  | "num_2"
+  | "num_3"
+  | "num_4"
+  | "num_5"
+  | "num_6"
+  | "num_7"
+  | "num_8"
+  | "num_9"
+  | "num_10";
+
+export type GestureId = WordGestureId | LetterGestureId | NumberGestureId;
 
 type Reference = readonly Landmark[];
 type ThumbState =
@@ -135,6 +236,17 @@ function finger(baseX: number, state: FingerState): [number, number, number][] {
         [baseX * 1.2, -1.5, -0.2],
       ];
   }
+}
+
+export type { ThumbState, FingerState };
+
+/** builds a reference hand from a thumb pose and four finger poses */
+export function buildShape(
+  thumb: ThumbState,
+  fingers: readonly [FingerState, FingerState, FingerState, FingerState],
+  zShift = 0,
+): Reference {
+  return build(thumb, fingers, zShift);
 }
 
 function build(
@@ -216,6 +328,94 @@ export const WORD_GESTURES: Record<WordGestureId, Reference> = {
   open:      build("between",      ["ext", "ext", "ext", "ext"], 0.20),
   big:       build("corner",       ["fold", "fold", "fold", "fold"]),
   small:     build("corner",       ["fold", "fold", "fold", "fold"], 0.20),
+  boy:           build("pinch_index",  ["half", "half", "half", "half"], 0.20),
+  girl:          build("up",           ["fold", "fold", "fold", "fold"], -0.25),
+  man:           build("side",         ["ext", "ext", "ext", "ext"], -0.25),
+  woman:         build("corner",       ["ext", "ext", "ext", "ext"], -0.15),
+  brother:       build("up",           ["ext", "fold", "fold", "fold"], 0.15),
+  sister:        build("up",           ["ext", "fold", "fold", "fold"], -0.30),
+  grandma:       build("corner",       ["ext", "ext", "ext", "ext"], -0.30),
+  grandpa:       build("corner",       ["ext", "ext", "ext", "ext"], 0.35),
+  teacher:       build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], 0.30),
+  me:            build("across",       ["ext", "fold", "fold", "fold"], -0.30),
+  you:           build("across",       ["ext", "fold", "fold", "fold"], 0.35),
+  we:            build("across",       ["ext", "fold", "fold", "fold"], -0.05),
+  who:           build("up",           ["bent_tip", "fold", "fold", "fold"]),
+  what:          build("side",         ["half", "half", "half", "half"], -0.20),
+  when:          build("across",       ["ext", "fold", "fold", "fold"], 0.10),
+  why:           build("corner",       ["fold", "fold", "fold", "ext"], -0.15),
+  how:           build("across",       ["half", "half", "half", "half"], 0.15),
+  excited:       build("side",         ["ext", "half", "ext", "ext"]),
+  proud:         build("up",           ["fold", "fold", "fold", "fold"], 0.08),
+  sick:          build("side",         ["ext", "half", "ext", "ext"], 0.20),
+  bored:         build("across",       ["ext", "fold", "fold", "fold"], 0.20),
+  nervous:       build("side",         ["half", "half", "half", "half"], 0.30),
+  calm:          build("inline",       ["ext", "ext", "ext", "ext"], 0.15),
+  surprised:     build("pinch_index",  ["fold", "fold", "fold", "fold"], -0.20),
+  milk:          build("side",         ["fold", "fold", "fold", "fold"]),
+  apple:         build("across",       ["bent_tip", "fold", "fold", "fold"], 0.20),
+  cookie:        build("touch_middle", ["bent_tip", "bent_tip", "bent_tip", "bent_tip"], 0.20),
+  pizza:         build("across",       ["bent_tip", "bent_tip", "fold", "fold"]),
+  juice:         build("across",       ["fold", "fold", "fold", "ext"], -0.15),
+  bread:         build("inline",       ["ext", "ext", "ext", "ext"], 0.25),
+  candy:         build("across",       ["ext", "fold", "fold", "fold"], 0.12),
+  red:           build("across",       ["ext", "fold", "fold", "fold"], -0.22),
+  blue:          build("across",       ["ext", "ext", "ext", "ext"], 0.20),
+  green:         build("up",           ["ext", "fold", "fold", "fold"], 0.25),
+  yellow:        build("corner",       ["fold", "fold", "fold", "ext"], 0.20),
+  purple:        build("between",      ["ext", "half", "fold", "fold"], -0.10),
+  color_orange:  build("across",       ["fold", "fold", "fold", "fold"], 0.15),
+  black:         build("across",       ["ext", "fold", "fold", "fold"], 0.30),
+  white:         build("side",         ["ext", "ext", "ext", "ext"], -0.30),
+  pink:          build("between",      ["ext", "half", "fold", "fold"], 0.15),
+  brown:         build("across",       ["ext", "ext", "ext", "ext"], -0.12),
+  learn:         build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], 0.25),
+  work:          build("across",       ["fold", "fold", "fold", "fold"], -0.30),
+  know:          build("side",         ["ext", "ext", "ext", "ext"], 0.10),
+  think:         build("across",       ["ext", "fold", "fold", "fold"], -0.25),
+  understand:    build("across",       ["ext", "fold", "fold", "fold"], 0.08),
+  see:           build("across",       ["ext", "ext", "fold", "fold"], 0.25),
+  sign:          build("across",       ["ext", "fold", "fold", "fold"], -0.35),
+  read:          build("across",       ["ext", "ext", "fold", "fold"], -0.15),
+  write:         build("pinch_index",  ["fold", "fold", "fold", "fold"], -0.15),
+  walk:          build("inline",       ["ext", "ext", "ext", "ext"], 0.30),
+  run:           build("up",           ["ext", "fold", "fold", "fold"], -0.15),
+  give:          build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], -0.25),
+  make:          build("across",       ["fold", "fold", "fold", "fold"], -0.25),
+  need:          build("across",       ["bent_tip", "fold", "fold", "fold"], -0.20),
+  store:         build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], 0.35),
+  hospital:      build("inline",       ["ext", "ext", "fold", "fold"], -0.15),
+  park:          build("between",      ["ext", "half", "fold", "fold"], 0.30),
+  library:       build("up",           ["ext", "fold", "fold", "fold"], 0.35),
+  restaurant:    build("across",       ["ext", "half", "fold", "fold"], 0.20),
+  tomorrow:      build("up",           ["fold", "fold", "fold", "fold"], -0.30),
+  yesterday:     build("corner",       ["fold", "fold", "fold", "ext"], -0.25),
+  week:          build("across",       ["ext", "fold", "fold", "fold"], 0.18),
+  later:         build("up",           ["ext", "fold", "fold", "fold"], 0.10),
+  afternoon:     build("inline",       ["ext", "ext", "ext", "ext"], -0.25),
+  bird:          build("pinch_index",  ["fold", "fold", "fold", "fold"], 0.25),
+  horse:         build("between",      ["ext", "ext", "fold", "fold"]),
+  cow:           build("corner",       ["fold", "fold", "fold", "ext"], 0.30),
+  bear:          build("across",       ["bent_tip", "bent_tip", "bent_tip", "bent_tip"], 0.35),
+  rabbit:        build("across",       ["ext", "ext", "fold", "fold"], -0.30),
+  monkey:        build("side",         ["bent_tip", "bent_tip", "bent_tip", "bent_tip"], 0.20),
+  elephant:      build("inline",       ["ext", "ext", "ext", "ext"], -0.28),
+  snow:          build("side",         ["half", "half", "half", "half"], -0.30),
+  wind:          build("side",         ["ext", "ext", "ext", "ext"], 0.35),
+  tree:          build("corner",       ["ext", "ext", "ext", "ext"], 0.10),
+  flower:        build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], -0.35),
+  welcome:       build("inline",       ["ext", "ext", "ext", "ext"], 0.08),
+  excuse_me:     build("inline",       ["half", "half", "half", "half"], 0.30),
+  nice_to_meet:  build("inline",       ["ext", "ext", "ext", "ext"], -0.08),
+  phone:         build("corner",       ["fold", "fold", "fold", "ext"], -0.32),
+  computer:      build("side",         ["half", "half", "half", "half"], -0.15),
+  shoes:         build("across",       ["fold", "fold", "fold", "fold"], 0.35),
+  clothes:       build("side",         ["ext", "ext", "ext", "ext"], 0.20),
+  careful:       build("between",      ["ext", "half", "fold", "fold"], 0.10),
+  police:        build("side",         ["half", "half", "half", "half"], 0.35),
+  fire:          build("up",           ["ext", "ext", "ext", "ext"], 0.20),
+  lost:          build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], -0.05),
+  call:          build("corner",       ["fold", "fold", "fold", "ext"], 0.15),
 };
 
 // kept apart from words so live mode does not match letters
@@ -248,9 +448,25 @@ export const ALPHABET_GESTURES: Record<LetterGestureId, Reference> = {
   letter_z: build("across",       ["ext", "fold", "fold", "fold"], 0.05),
 };
 
+// counting, also kept apart from words
+export const NUMBER_GESTURES: Record<NumberGestureId, Reference> = {
+  num_0:         build("pinch_index",  ["tip_in", "tip_in", "tip_in", "tip_in"], 0.20),
+  num_1:         build("across",       ["ext", "fold", "fold", "fold"], 0.32),
+  num_2:         build("across",       ["ext", "ext", "fold", "fold"], 0.30),
+  num_3:         build("side",         ["ext", "ext", "fold", "fold"]),
+  num_4:         build("across",       ["ext", "ext", "ext", "ext"], 0.25),
+  num_5:         build("side",         ["ext", "ext", "ext", "ext"], 0.25),
+  num_6:         build("across",       ["ext", "ext", "ext", "fold"], -0.25),
+  num_7:         build("across",       ["ext", "ext", "fold", "ext"]),
+  num_8:         build("touch_middle", ["ext", "fold", "ext", "ext"]),
+  num_9:         build("pinch_index",  ["fold", "ext", "ext", "ext"], 0.20),
+  num_10:        build("up",           ["fold", "fold", "fold", "fold"], 0.35),
+};
+
 export const GESTURES: Record<GestureId, Reference> = {
   ...WORD_GESTURES,
   ...ALPHABET_GESTURES,
+  ...NUMBER_GESTURES,
 };
 
 export const GESTURE_LIST: { id: WordGestureId; title: string; hint: string }[] = [
@@ -314,6 +530,94 @@ export const GESTURE_LIST: { id: WordGestureId; title: string; hint: string }[] 
   { id: "open",      title: "open",      hint: "flat hands start together, then swing apart like double doors." },
   { id: "big",       title: "big",       hint: "two 'l' hands pull apart to show something large." },
   { id: "small",     title: "small",     hint: "flat hands come close together, just a little gap between them." },
+  { id: "boy", title: "boy", hint: "flat hand at the forehead closes like grabbing the brim of a cap." },
+  { id: "girl", title: "girl", hint: "thumb of a fist traces down along the jaw." },
+  { id: "man", title: "man", hint: "open hand, thumb taps the forehead, then the chest." },
+  { id: "woman", title: "woman", hint: "open hand, thumb taps the chin, then the chest." },
+  { id: "brother", title: "brother", hint: "'l' hand from the forehead lands on your other 'l' hand." },
+  { id: "sister", title: "sister", hint: "'l' hand from the chin lands on your other 'l' hand." },
+  { id: "grandma", title: "grandma", hint: "open hand, thumb at the chin, bounces forward twice." },
+  { id: "grandpa", title: "grandpa", hint: "open hand, thumb at the forehead, bounces forward twice." },
+  { id: "teacher", title: "teacher", hint: "pinched hands at the temples move forward, then flat hands slide down your sides." },
+  { id: "me", title: "me", hint: "index finger points to your own chest." },
+  { id: "you", title: "you", hint: "index finger points at the person you're talking to." },
+  { id: "we", title: "we", hint: "index taps one shoulder, arcs across and taps the other." },
+  { id: "who", title: "who", hint: "thumb rests on the chin while the bent index wiggles." },
+  { id: "what", title: "what", hint: "both hands open, palms up, a small shake side to side." },
+  { id: "when", title: "when", hint: "index circles once and lands on the tip of your other index." },
+  { id: "why", title: "why", hint: "fingers touch the forehead and pull away into a 'y'." },
+  { id: "how", title: "how", hint: "bent hands back to back, roll forward and open up." },
+  { id: "excited", title: "excited", hint: "middle fingers brush up the chest, one after the other." },
+  { id: "proud", title: "proud", hint: "thumb of a fist slides up the middle of the chest." },
+  { id: "sick", title: "sick", hint: "middle finger touches the forehead, the other touches the tummy." },
+  { id: "bored", title: "bored", hint: "index finger at the side of the nose, twists slowly." },
+  { id: "nervous", title: "nervous", hint: "loose open hands tremble in front of you." },
+  { id: "calm", title: "calm", hint: "flat hands, palms down, press slowly toward the floor." },
+  { id: "surprised", title: "surprised", hint: "thumb and index pinched at the eyes flick open." },
+  { id: "milk", title: "milk", hint: "a fist squeezes open and closed, like milking." },
+  { id: "apple", title: "apple", hint: "knuckle of the bent index twists on the cheek." },
+  { id: "cookie", title: "cookie", hint: "claw hand twists on your flat palm like a cookie cutter." },
+  { id: "pizza", title: "pizza", hint: "bent 'v' hand draws a 'z' in front of the mouth." },
+  { id: "juice", title: "juice", hint: "pinky draws a little 'j' beside the mouth." },
+  { id: "bread", title: "bread", hint: "flat hand slices down the back of your other hand." },
+  { id: "candy", title: "candy", hint: "index finger twists into the cheek." },
+  { id: "red", title: "red", hint: "index finger brushes down across the lips." },
+  { id: "blue", title: "blue", hint: "'b' hand gives a little shake from side to side." },
+  { id: "green", title: "green", hint: "'g' hand gives a little shake." },
+  { id: "yellow", title: "yellow", hint: "'y' hand twists back and forth." },
+  { id: "purple", title: "purple", hint: "'p' hand gives a little shake." },
+  { id: "color_orange", title: "orange", hint: "fist in front of the chin squeezes, like juicing an orange." },
+  { id: "black", title: "black", hint: "index finger slides across the forehead." },
+  { id: "white", title: "white", hint: "open hand on the chest pulls away and closes." },
+  { id: "pink", title: "pink", hint: "'p' hand's middle finger brushes down the lips." },
+  { id: "brown", title: "brown", hint: "'b' hand slides down the cheek." },
+  { id: "learn", title: "learn", hint: "pick something up off your palm and place it on your forehead." },
+  { id: "work", title: "work", hint: "fist taps twice on the back of your other fist." },
+  { id: "know", title: "know", hint: "fingertips of a flat hand tap the forehead." },
+  { id: "think", title: "think", hint: "index finger taps the forehead." },
+  { id: "understand", title: "understand", hint: "fist at the forehead flicks the index finger up." },
+  { id: "see", title: "see", hint: "'v' hand moves forward from your eyes." },
+  { id: "sign", title: "sign", hint: "index fingers circle around each other, moving forward." },
+  { id: "read", title: "read", hint: "'v' hand scans down your flat palm, like eyes on a page." },
+  { id: "write", title: "write", hint: "pinched fingers scribble across your other palm." },
+  { id: "walk", title: "walk", hint: "flat hands, palms down, step forward one after the other." },
+  { id: "run", title: "run", hint: "'l' hands hook together and dash forward." },
+  { id: "give", title: "give", hint: "pinched hands move forward and open, handing something over." },
+  { id: "make", title: "make", hint: "stacked fists twist against each other." },
+  { id: "need", title: "need", hint: "hooked index bends down firmly, twice." },
+  { id: "store", title: "store", hint: "pinched hands swing forward twice from the wrists." },
+  { id: "hospital", title: "hospital", hint: "two fingers draw a little cross on your upper arm." },
+  { id: "park", title: "park", hint: "'p' hand draws a small circle." },
+  { id: "library", title: "library", hint: "'l' hand draws a small circle." },
+  { id: "restaurant", title: "restaurant", hint: "'r' hand taps one side of the mouth, then the other." },
+  { id: "tomorrow", title: "tomorrow", hint: "thumb on the cheek moves forward, into the future." },
+  { id: "yesterday", title: "yesterday", hint: "thumb at the cheek moves back toward the ear." },
+  { id: "week", title: "week", hint: "index finger slides across your flat palm." },
+  { id: "later", title: "later", hint: "'l' hand on the palm tips forward like a clock hand." },
+  { id: "afternoon", title: "afternoon", hint: "flat forearm tips down, resting on your other arm." },
+  { id: "bird", title: "bird", hint: "index and thumb open and close at the mouth like a beak." },
+  { id: "horse", title: "horse", hint: "thumb at the temple, two fingers flap like an ear." },
+  { id: "cow", title: "cow", hint: "'y' hand, thumb at the temple, twists like a horn." },
+  { id: "bear", title: "bear", hint: "arms crossed, claw hands scratch the chest." },
+  { id: "rabbit", title: "rabbit", hint: "two fingers at the head flick back like long ears." },
+  { id: "monkey", title: "monkey", hint: "claw hands scratch up the sides of the body." },
+  { id: "elephant", title: "elephant", hint: "flat hand traces a long trunk down from the nose." },
+  { id: "snow", title: "snow", hint: "open hands flutter down slowly, fingers wiggling." },
+  { id: "wind", title: "wind", hint: "open hands sway side to side, like a breeze." },
+  { id: "tree", title: "tree", hint: "forearm up, open hand twists like branches in the wind." },
+  { id: "flower", title: "flower", hint: "pinched fingers touch one side of the nose, then the other." },
+  { id: "welcome", title: "you're welcome", hint: "flat hand sweeps in toward your body, inviting." },
+  { id: "excuse_me", title: "excuse me", hint: "fingertips brush forward across your other palm." },
+  { id: "nice_to_meet", title: "nice to meet you", hint: "flat hand slides across your palm, then index fingers meet." },
+  { id: "phone", title: "phone", hint: "'y' hand held up at the ear." },
+  { id: "computer", title: "computer", hint: "'c' hand circles up the back of your forearm." },
+  { id: "shoes", title: "shoes", hint: "fists tap together twice at the sides." },
+  { id: "clothes", title: "clothes", hint: "open hands brush down the chest twice." },
+  { id: "careful", title: "careful", hint: "'k' hands, one on the other, tap together twice." },
+  { id: "police", title: "police", hint: "'c' hand taps the chest where a badge would be." },
+  { id: "fire", title: "fire", hint: "open hands flicker upward, fingers wiggling like flames." },
+  { id: "lost", title: "lost", hint: "pinched hands drop down and open, something slipped away." },
+  { id: "call", title: "call", hint: "'y' hand at the ear moves outward, making a call." },
 ];
 
 export type AlphabetEntry = {
@@ -375,3 +679,109 @@ export function spellWord(word: string): LetterGestureId[] {
   }
   return out;
 }
+
+export const NUMBER_LIST: { id: NumberGestureId; digit: string; hint: string }[] = [
+  { id: "num_0", digit: "0", hint: "fingers curve to meet the thumb in a round 'o'." },
+  { id: "num_1", digit: "1", hint: "index finger straight up, palm facing you." },
+  { id: "num_2", digit: "2", hint: "index and middle up and apart, palm facing you." },
+  { id: "num_3", digit: "3", hint: "thumb, index and middle out." },
+  { id: "num_4", digit: "4", hint: "four fingers up and apart, thumb tucked in." },
+  { id: "num_5", digit: "5", hint: "all five fingers spread wide." },
+  { id: "num_6", digit: "6", hint: "thumb touches the pinky, three fingers up." },
+  { id: "num_7", digit: "7", hint: "thumb touches the ring finger, the others up." },
+  { id: "num_8", digit: "8", hint: "thumb touches the middle finger, the others up." },
+  { id: "num_9", digit: "9", hint: "thumb touches the index finger, the others up." },
+  { id: "num_10", digit: "10", hint: "thumbs up from a fist, with a little shake." },
+];
+
+/** where the newer words sit in the practice picker */
+export const WORD_CATEGORY: Partial<Record<WordGestureId, string>> = {
+  boy: "people",
+  girl: "people",
+  man: "people",
+  woman: "people",
+  brother: "people",
+  sister: "people",
+  grandma: "people",
+  grandpa: "people",
+  teacher: "people",
+  me: "people",
+  you: "people",
+  we: "people",
+  who: "questions",
+  what: "questions",
+  when: "questions",
+  why: "questions",
+  how: "questions",
+  excited: "feelings",
+  proud: "feelings",
+  sick: "feelings",
+  bored: "feelings",
+  nervous: "feelings",
+  calm: "feelings",
+  surprised: "feelings",
+  milk: "food",
+  apple: "food",
+  cookie: "food",
+  pizza: "food",
+  juice: "food",
+  bread: "food",
+  candy: "food",
+  red: "colours",
+  blue: "colours",
+  green: "colours",
+  yellow: "colours",
+  purple: "colours",
+  color_orange: "colours",
+  black: "colours",
+  white: "colours",
+  pink: "colours",
+  brown: "colours",
+  learn: "doing",
+  work: "doing",
+  know: "doing",
+  think: "doing",
+  understand: "doing",
+  see: "doing",
+  sign: "doing",
+  read: "doing",
+  write: "doing",
+  walk: "doing",
+  run: "doing",
+  give: "doing",
+  make: "doing",
+  need: "doing",
+  store: "places",
+  hospital: "places",
+  park: "places",
+  library: "places",
+  restaurant: "places",
+  tomorrow: "time",
+  yesterday: "time",
+  week: "time",
+  later: "time",
+  afternoon: "time",
+  bird: "nature",
+  horse: "nature",
+  cow: "nature",
+  bear: "nature",
+  rabbit: "nature",
+  monkey: "nature",
+  elephant: "nature",
+  snow: "nature",
+  wind: "nature",
+  tree: "nature",
+  flower: "nature",
+  welcome: "greetings",
+  excuse_me: "greetings",
+  nice_to_meet: "greetings",
+  phone: "things",
+  computer: "things",
+  shoes: "things",
+  clothes: "things",
+  careful: "needs",
+  police: "needs",
+  fire: "needs",
+  lost: "needs",
+  call: "needs",
+};

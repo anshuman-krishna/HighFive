@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dayKey } from "@/lib/dates";
 import { secondsOn, usePracticeStore } from "@/lib/practice-store";
+import { useRewards } from "@/lib/rewards";
 import { useAppStore } from "@/lib/store";
 import { isTwoHand } from "@/modules/mirror/signs";
 import type { Accessory } from "@/modules/path/curriculum";
@@ -150,7 +151,11 @@ function checkQuests() {
     lastWin: { at: Date.now(), kind: "quest", label: QUEST_COPY[finished[0]].title },
   }));
   useAppStore.getState().setMascotMood("celebrating");
+  for (const q of finished) useRewards.getState().earn(QUEST_REWARD, `quest: ${QUEST_COPY[q].title}`);
+  useAppStore.getState().pushEvent({ kind: "nudge", message: `quest done · +${QUEST_REWARD * finished.length} fives` });
 }
+
+export const QUEST_REWARD = 15;
 
 /** quests also complete from practice time, which ticks outside these events */
 export function refreshQuests() {

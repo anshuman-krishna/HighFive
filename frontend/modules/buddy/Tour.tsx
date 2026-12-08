@@ -17,12 +17,7 @@ const STEPS: Step[] = [
   {
     target: "nav-learn",
     title: "your path",
-    body: "lessons laid out like a road, unit by unit. scroll along it to see what's coming, and there's a surprise for me at every milestone.",
-  },
-  {
-    target: "nav-alphabet",
-    title: "alphabet",
-    body: "every letter from a to z, with its own page so you can learn to spell your name.",
+    body: "lessons laid out like a road, unit by unit. swipe or use the arrow keys to move along it. there's a surprise for me at every milestone.",
   },
   {
     target: "nav-mirror",
@@ -32,22 +27,37 @@ const STEPS: Step[] = [
   {
     target: "nav-live",
     title: "live",
-    body: "sign freely and watch your words turn into a sentence on screen.",
+    body: "sign freely, build a sentence word by word, then press play to hear it out loud.",
   },
   {
-    target: "nav-study",
-    title: "study",
-    body: "no camera handy? flashcards and quizzes work anywhere, even offline.",
+    target: "nav-leagues",
+    title: "leagues",
+    body: "a fresh league every monday. finish in the top five to climb from pebble all the way to galaxy.",
+  },
+  {
+    target: "nav-more",
+    title: "lots more",
+    body: "quests, the shop, your badges, the alphabet, flashcards and printable cards all live in here.",
+  },
+  {
+    target: "language",
+    title: "ASL or LSF",
+    body: "slide to switch between american and french sign language. every lesson and hint follows along.",
+  },
+  {
+    target: "streak",
+    title: "keep the flame going",
+    body: "sign a little each day to grow your streak. a streak freeze from the shop covers a missed day.",
+  },
+  {
+    target: "coins",
+    title: "fives",
+    body: "every sign you land earns fives. spend them on freezes, double-xp boosts and new colours for me.",
   },
   {
     target: "profile",
     title: "who's learning?",
     body: "switch between people here. everyone keeps their own streak and progress.",
-  },
-  {
-    target: "rebuild-notice",
-    title: "a quick heads-up",
-    body: "we're rebuilding our database, so saving is paused. tap this pill any time for the details.",
   },
   {
     target: "buddy",

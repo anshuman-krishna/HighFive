@@ -105,6 +105,8 @@ export type ProgressSummary = {
   routines_completed: string[];
   /** best clean accuracy per sign */
   sign_best?: Record<string, number>;
+  /** iso date to xp earned that day, the last five weeks */
+  xp_by_day?: Record<string, number>;
   current_streak: number;
   longest_streak: number;
   last_active_date: string | null;
