@@ -27,6 +27,7 @@ export type IconName =
   | "pencil"
   | "chart"
   | "print"
+  | "scissors"
   | "calendar"
   | "medal"
   | "spark"
@@ -203,6 +204,16 @@ const GLYPHS: Record<IconName, (soft: Soft) => JSX.Element> = {
     <>
       <rect x="3.5" y="9" width="17" height="8" rx="2" {...f} />
       <path d="M7 9V3.5h10V9M7 15h10v5.5H7zM3.5 15V11a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v4" {...S} />
+    </>
+  ),
+  scissors: (f) => (
+    <>
+      <circle cx="6.5" cy="6.5" r="3" {...f} />
+      <circle cx="6.5" cy="17.5" r="3" {...f} />
+      <circle cx="6.5" cy="6.5" r="3" {...S} />
+      <circle cx="6.5" cy="17.5" r="3" {...S} />
+      <path d="M9 8.2L20 17M9 15.8L20 7" {...S} />
+      <circle cx="13.4" cy="12" r="0.9" fill="currentColor" />
     </>
   ),
   calendar: (f) => (

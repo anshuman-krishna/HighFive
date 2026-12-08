@@ -14,7 +14,7 @@ export function LsfNotice() {
   }, []);
   if (lang !== "lsf" || hidden) return null;
   return (
-    <div className="container-page -mb-2 mt-3">
+    <div className="container-page -mb-2 mt-3 print:hidden">
       <p className="hf-pop flex items-start gap-3 rounded-2xl bg-gradient-to-r from-[#e9f2ff] via-[#fff] to-[#ffe9ee] px-4 py-2.5 text-sm text-ink-soft shadow-soft ring-1 ring-[#c9d8ff]">
         <span className="rounded-full bg-[#2b4fd6] px-2 py-0.5 text-[10px] font-black tracking-wide text-white">LSF bêta</span>
         <span className="flex-1">

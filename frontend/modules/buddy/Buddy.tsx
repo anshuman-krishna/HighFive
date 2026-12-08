@@ -181,7 +181,7 @@ export function Buddy() {
 
   return (
     <>
-      <div className="pointer-events-none fixed bottom-3 left-3 z-40 flex flex-col-reverse items-start gap-1 md:bottom-5 md:left-5" data-tour="buddy">
+      <div className="pointer-events-none fixed bottom-3 left-3 z-40 flex flex-col-reverse items-start gap-1 print:hidden md:bottom-5 md:left-5" data-tour="buddy">
         <button
           type="button"
           onClick={() => (offerTour ? startTour() : setMenuOpen((o) => !o))}
