@@ -1,4 +1,4 @@
-import { WEEKDAYS, addDays, weekdayIndex } from "@/lib/dates";
+import { weekdayLabels, addDays, weekdayIndex } from "@/lib/dates";
 import type { FocusArea, PlanInput, SkillLevel } from "@/services/goals";
 
 export const FOCUS_OPTIONS: { value: FocusArea; label: string }[] = [
@@ -44,7 +44,7 @@ export function weekdaysLabel(days: number[]): string {
   if (sorted.join() === "0,1,2,3,4") return "weekdays";
   if (sorted.join() === "5,6") return "weekends";
   if (sorted.length === 0) return "no days yet";
-  return sorted.map((d) => WEEKDAYS[d]).join(", ");
+  return sorted.map((d) => weekdayLabels()[d]).join(", ");
 }
 
 export function planEnd(plan: Pick<PlanInput, "start_date" | "plan_days">): string {

@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Header, Path, Query
 
 from controllers.routine_controller import routine_controller
+from core.ownership import check_profile
 from views.routine_view import (
     RoutineCreateRequest,
     RoutineListResponse,
@@ -22,7 +23,11 @@ def get_routine(routine_id: str = Path(max_length=64)) -> RoutineResponse:
 
 
 @router.post("", response_model=RoutineResponse, status_code=201)
-def create_routine(payload: RoutineCreateRequest) -> RoutineResponse:
+def create_routine(
+    payload: RoutineCreateRequest,
+    authorization: str | None = Header(default=None),
+) -> RoutineResponse:
+    check_profile(payload.created_by, authorization)
     return routine_controller.create(payload)
 
 
@@ -30,7 +35,10 @@ def create_routine(payload: RoutineCreateRequest) -> RoutineResponse:
 def update_routine(
     payload: RoutineUpdateRequest,
     routine_id: str = Path(max_length=64),
+    authorization: str | None = Header(default=None),
 ) -> RoutineResponse:
+    if payload.created_by:
+        check_profile(payload.created_by, authorization)
     return routine_controller.update(routine_id, payload)
 
 
@@ -38,5 +46,8 @@ def update_routine(
 def delete_routine(
     routine_id: str = Path(max_length=64),
     created_by: str | None = Query(default=None, max_length=64),
+    authorization: str | None = Header(default=None),
 ) -> dict:
+    if created_by:
+        check_profile(created_by, authorization)
     return routine_controller.delete(routine_id, created_by)

@@ -67,7 +67,7 @@ export default function LeaguesPage() {
               <p className="text-sm font-bold" style={{ color: tier === 6 ? "#3d3f8f" : "#9e3218" }}>
                 this week
               </p>
-              <h1 className="font-display text-4xl font-bold leading-none md:text-5xl">{t.name} league</h1>
+              <h1 className="font-display text-4xl font-bold leading-none md:text-5xl">{`${t.name} league`}</h1>
               <p className="mt-2 text-ink-soft">
                 top {PROMOTE} move up to {LEAGUE_TIERS[Math.min(6, tier + 1)].name}. ends in{" "}
                 <b className="text-ink">

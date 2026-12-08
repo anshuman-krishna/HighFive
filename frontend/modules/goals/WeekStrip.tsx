@@ -1,6 +1,6 @@
 "use client";
 
-import { WEEKDAYS, addDays, dayKey, shortDate, weekdayIndex } from "@/lib/dates";
+import { weekdayLabels, addDays, dayKey, shortDate, weekdayIndex } from "@/lib/dates";
 
 type Props = {
   secondsFor: (day: string) => number;
@@ -11,7 +11,7 @@ type Props = {
 export function WeekStrip({ secondsFor, targetMinutes, practiceDays }: Props) {
   const today = dayKey();
   const monday = addDays(today, -weekdayIndex(today));
-  const days = WEEKDAYS.map((label, i) => {
+  const days = weekdayLabels().map((label, i) => {
     const key = addDays(monday, i);
     return { label, key, minutes: Math.floor(secondsFor(key) / 60), planned: practiceDays.includes(i) };
   });

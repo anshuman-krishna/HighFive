@@ -1,6 +1,6 @@
 "use client";
 
-import { letterWords } from "@/modules/mirror/signs";
+import { letterShape, letterWords, signHint } from "@/modules/mirror/signs";
 import Link from "next/link";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { use, useCallback, useMemo, useState } from "react";
@@ -159,7 +159,7 @@ function Hero({ entry }: { entry: AlphabetEntry }) {
           <h1 className="mt-1 font-display text-3xl font-bold leading-tight md:text-5xl">
             sign &lsquo;{entry.letter}&rsquo;, then build words from it
           </h1>
-          <p className="mt-3 text-ink-soft">{entry.shape}</p>
+          <p className="mt-3 text-ink-soft">{letterShape(entry.id)}</p>
         </div>
       </div>
     </header>
@@ -171,7 +171,7 @@ function ShapeCard({ entry }: { entry: AlphabetEntry }) {
     <div className="hf-panel p-6">
       <p className="text-xs font-semibold text-ink-faint">how to make it</p>
       <h2 className="mt-2 font-display text-2xl font-semibold">letter {entry.letter}</h2>
-      <p className="mt-3 text-ink-soft">{entry.hint}</p>
+      <p className="mt-3 text-ink-soft">{signHint(entry.id)}</p>
 
       <ul className="mt-6 grid gap-2 text-sm text-ink-soft">
         <li className="flex items-start gap-2">
@@ -298,7 +298,7 @@ function buildLetterRoutine(entry: AlphabetEntry): Routine {
       {
         gesture_id: entry.id,
         prompt: `sign the letter '${entry.letter}'`,
-        hint: entry.hint,
+        hint: signHint(entry.id),
       },
     ],
   };
@@ -318,7 +318,7 @@ function buildWordRoutine(word: string): Routine | null {
       return {
         gesture_id: id,
         prompt: `${ordinal} · sign '${entry.letter}'`,
-        hint: entry.hint,
+        hint: signHint(entry.id),
       };
     }),
   };

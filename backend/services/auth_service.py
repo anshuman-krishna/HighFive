@@ -160,6 +160,10 @@ class AuthService:
             return None
         return account, session
 
+    def is_account(self, user_id: str) -> bool:
+        """true for ids that belong to someone who signed up"""
+        return user_id in self._accounts
+
     def close_session(self, token: str) -> bool:
         return self._sessions.pop(token, None) is not None
 

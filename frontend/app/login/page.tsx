@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { NightStage } from "@/components/depth/NightStage";
 import { Segmented } from "@/components/form/choices";
 import { selectSession, useAuthStore, useHydrated } from "@/lib/auth-store";
+import { useSignLanguage } from "@/lib/sign-language";
 import { READ_ONLY, useSiteNotice } from "@/lib/site-status";
 import { Fingerspell } from "@/modules/auth/Fingerspell";
 import { DEMO, SignInForm } from "@/modules/auth/SignInForm";
@@ -35,6 +36,7 @@ function LoginInner() {
   const hydrated = useHydrated();
   const session = useAuthStore(selectSession);
   const next = safeNext(params.get("next"));
+  const french = useSignLanguage((s) => s.lang) === "lsf";
 
   const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "signin");
   const [draft, setDraft] = useState<{ name: string; role: AccountRole | null }>({ name: "", role: null });
@@ -137,9 +139,9 @@ function LoginInner() {
 
             <div className="min-h-[220px]">
               {mode === "signin" ? (
-                <Fingerspell word="hi" placeholder="hi" />
+                <Fingerspell word={french ? "salut" : "hi"} placeholder={french ? "salut" : "hi"} />
               ) : (
-                <Fingerspell word={draft.name} placeholder="you" />
+                <Fingerspell word={draft.name} placeholder={french ? "toi" : "you"} />
               )}
             </div>
 

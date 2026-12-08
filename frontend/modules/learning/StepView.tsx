@@ -9,7 +9,8 @@ import { CameraMessage } from "@/modules/camera/CameraMessage";
 import { useCamera } from "@/modules/camera/useCamera";
 import { AccuracyBadge } from "@/modules/mirror/AccuracyBadge";
 import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
-import { isTwoHand, signTitle } from "@/modules/mirror/signs";
+import { isTwoHand, signHint, signTitle } from "@/modules/mirror/signs";
+import { currentLanguage } from "@/lib/sign-language";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
 import { preferredSide } from "@/modules/mirror/view";
 import { useAppStore, useStepMachineState } from "@/lib/store";
@@ -64,8 +65,17 @@ export function StepView({ routine, onComplete, onExit }: Props) {
   const stepScoresRef = useRef<StepScore[]>([]);
   const scoredStepRef = useRef<number | null>(null);
 
-  const currentStep: RoutineStep | null =
+  const rawStep: RoutineStep | null =
     stepIndex < routine.steps.length ? routine.steps[stepIndex] : null;
+  // saved lessons carry english, asl-specific wording; in lsf the prompt and
+  // the how-to come from the french catalogue instead
+  const currentStep: RoutineStep | null = useMemo(
+    () =>
+      rawStep && currentLanguage() === "lsf"
+        ? { ...rawStep, prompt: `signe « ${signTitle(rawStep.gesture_id)} »`, hint: signHint(rawStep.gesture_id) }
+        : rawStep,
+    [rawStep],
+  );
   const gestureId = currentStep?.gesture_id ?? "hello";
   const twoHands = isTwoHand(gestureId);
 

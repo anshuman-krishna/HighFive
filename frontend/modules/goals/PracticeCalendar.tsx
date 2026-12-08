@@ -1,6 +1,6 @@
 "use client";
 
-import { WEEKDAYS, addDays, dayKey, formatMinutes, shortDate, weekdayIndex } from "@/lib/dates";
+import { weekdayLabels, addDays, dayKey, formatMinutes, shortDate, weekdayIndex } from "@/lib/dates";
 
 type Props = {
   secondsFor: (day: string) => number;
@@ -35,7 +35,7 @@ export function PracticeCalendar({ secondsFor, targetMinutes, planStart, planEnd
 
       <div className="grid grid-cols-[auto_1fr] gap-x-3">
         <div className="grid grid-rows-7 gap-1.5 text-[10px] leading-none text-ink-faint">
-          {WEEKDAYS.map((d, i) => (
+          {weekdayLabels().map((d, i) => (
             <span key={d} className="flex items-center">
               {i % 2 === 0 ? d : ""}
             </span>

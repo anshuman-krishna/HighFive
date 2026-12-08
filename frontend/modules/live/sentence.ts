@@ -42,13 +42,82 @@ export function sentenceFrom(ids: readonly string[], lang: SignLanguage): string
     question = true;
   }
   if (lang === "asl") return finish(polishEnglish(words), question, ids, lang);
-  const table = SPOKEN_FR;
-  return finish(
-    words.map((id) => table[id] ?? signTitle(id)),
-    question,
-    ids,
-    lang,
-  );
+  return finish(polishFrench(words), question, ids, lang);
+}
+
+// the same everyday patterns, in french. nouns get the article a voice
+// would use, and feelings take "je suis" / "tu es" (or "j'ai peur").
+const WITH_ARTICLE_FR: Record<string, string> = {
+  water: "l'eau", food: "la nourriture", bathroom: "les toilettes", book: "le livre", music: "la musique",
+  phone: "le téléphone", dog: "le chien", cat: "le chat", home: "la maison", school: "l'école", store: "le magasin",
+  mom: "maman", dad: "papa", friend: "mon ami", teacher: "le professeur", baby: "le bébé", family: "la famille",
+  ball: "le ballon", car: "la voiture", milk: "le lait", apple: "la pomme", bread: "le pain", juice: "le jus",
+};
+// after "je veux", food and drink take "du / de l'" rather than "le"
+const WANT_FR: Record<string, string> = {
+  water: "de l'eau", food: "à manger", milk: "du lait", bread: "du pain", juice: "du jus", apple: "une pomme",
+  book: "un livre", ball: "le ballon", music: "de la musique",
+};
+const FEELING_FR: Record<string, string> = {
+  happy: "content", sad: "triste", tired: "fatigué", angry: "en colère", excited: "enthousiaste",
+  sick: "malade", nervous: "nerveux", calm: "calme", proud: "fier", surprised: "surpris", bored: "ennuyé",
+};
+
+function polishFrench(ids: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const next = ids[i + 1];
+    const after = ids[i + 2];
+    const wh = QUESTION.lsf.has(id);
+    // "toi nom quoi" → "comment tu t'appelles ?"
+    if (wh && (next === "you" || next === "me") && after === "name") {
+      out.push(next === "you" ? "comment tu t'appelles" : "comment je m'appelle");
+      i += 2;
+      continue;
+    }
+    // "moi nom sam" → "je m'appelle sam"
+    if ((id === "me" || id === "you") && next === "name") {
+      out.push(id === "me" ? "je m'appelle" : "tu t'appelles");
+      i++;
+      continue;
+    }
+    if ((id === "me" || id === "you") && next === "scared") {
+      out.push(id === "me" ? "j'ai peur" : "tu as peur");
+      i++;
+      continue;
+    }
+    if ((id === "me" || id === "you") && (next === "good" || next === "bad")) {
+      out.push(`${id === "me" ? "je vais" : "tu vas"} ${next === "good" ? "bien" : "mal"}`);
+      i++;
+      continue;
+    }
+    if ((id === "me" || id === "you") && next && FEELING_FR[next]) {
+      out.push(`${id === "me" ? "je suis" : "tu es"} ${FEELING_FR[next]}`);
+      i++;
+      continue;
+    }
+    if ((id === "me" || id === "you") && next === "want" && after && (WANT_FR[after] ?? WITH_ARTICLE_FR[after])) {
+      out.push(`${id === "me" ? "je veux" : "tu veux"} ${WANT_FR[after] ?? WITH_ARTICLE_FR[after]}`);
+      i += 2;
+      continue;
+    }
+    // "merci ami" → "merci mon ami"
+    if (id === "thank_you" && next && PEOPLE.has(next)) {
+      out.push(`merci ${WITH_ARTICLE_FR[next] ?? signTitle(next)}`);
+      i++;
+      continue;
+    }
+    // "toilettes où" → "où sont les toilettes ?"
+    if (id === "where" && next && WITH_ARTICLE_FR[next]) {
+      const thing = WITH_ARTICLE_FR[next];
+      out.push(`où ${thing.startsWith("les ") ? "sont" : "est"} ${thing}`);
+      i++;
+      continue;
+    }
+    out.push(SPOKEN_FR[id] ?? signTitle(id));
+  }
+  return out;
 }
 
 const FEELINGS = new Set(["happy", "sad", "tired", "scared", "angry", "excited", "sick", "good", "bad", "hungry", "thirsty", "nervous"]);
