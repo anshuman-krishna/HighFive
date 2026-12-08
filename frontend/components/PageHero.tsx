@@ -25,6 +25,7 @@ export function PageHero({
   children,
   actions,
   aside,
+  size = "md",
   className = "",
 }: {
   icon: IconName;
@@ -36,6 +37,8 @@ export function PageHero({
   children?: ReactNode;
   actions?: ReactNode;
   aside?: ReactNode;
+  /** sm keeps the title to a quieter size, for pages that are mostly tools */
+  size?: "sm" | "md";
   className?: string;
 }) {
   const t = TINTS[tint];
@@ -54,7 +57,7 @@ export function PageHero({
           <span className="self-start rounded-full px-3 py-1 text-xs font-bold" style={{ background: t.chip, color: t.ink, boxShadow: `inset 0 0 0 1.5px ${t.b}` }}>
             {kicker}
           </span>
-          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-5xl">
+          <h1 className={`font-display font-bold leading-[1.05] tracking-tight ${size === "sm" ? "text-3xl md:text-4xl" : "text-4xl md:text-5xl"}`}>
             {parts ? (
               <>
                 {parts[0]}

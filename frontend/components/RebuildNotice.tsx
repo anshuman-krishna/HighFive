@@ -37,7 +37,7 @@ export function RebuildNotice() {
     <>
       <div
         ref={panelRef}
-        className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 md:bottom-6 md:right-6"
+        className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 print:hidden md:bottom-6 md:right-6"
         data-tour="rebuild-notice"
       >
         {expanded && (
