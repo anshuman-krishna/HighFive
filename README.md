@@ -89,12 +89,17 @@ the defaults work for local development. to change them, export these variables 
 
 - `HIGHFIVE_ENV` is `dev`, `staging` or `prod`
 - `HIGHFIVE_CORS_ORIGINS` is a comma-separated list of allowed origins, default `http://localhost:3000`
-- `HIGHFIVE_RATE_LIMIT` is `<requests>/<window-seconds>` per ip for the open post endpoints, unset by default
+- `HIGHFIVE_READ_ONLY` is `1` by default: reads and sign-ins work, every other write gets a 503 while the database is rebuilt. set `0` to accept writes
+- `HIGHFIVE_RATE_LIMIT` is `<requests>/<window-seconds>` per ip for the open post endpoints, `240/60` in prod and off elsewhere
+- `HIGHFIVE_AUTH_RATE_LIMIT` caps sign-in and sign-up attempts per ip, default `10/60`, `off` disables it
+- `HIGHFIVE_TRUST_PROXY` set to `1` behind a reverse proxy so limits use `x-forwarded-for`
+- `HIGHFIVE_MAX_BODY_BYTES` is the largest request body accepted, default `65536`
 - `DATABASE_URL` is any sqlalchemy url, defaulting to sqlite at `backend/db/highfive.db`
 
 ### frontend
 
 - `NEXT_PUBLIC_API_URL` is the backend url, default `http://localhost:8000`
+- `NEXT_PUBLIC_READ_ONLY` is `1` by default: shows the "database rebuilding" notice, pauses sign-ups and other saves, and keeps xp on the device. set `0` together with `HIGHFIVE_READ_ONLY=0`
 
 ## tests
 

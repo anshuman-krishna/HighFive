@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { NightStage } from "@/components/depth/NightStage";
 import { Segmented } from "@/components/form/choices";
 import { selectSession, useAuthStore, useHydrated } from "@/lib/auth-store";
+import { READ_ONLY, useSiteNotice } from "@/lib/site-status";
 import { Fingerspell } from "@/modules/auth/Fingerspell";
 import { DEMO, SignInForm } from "@/modules/auth/SignInForm";
 import { SignUpForm } from "@/modules/auth/SignUpForm";
@@ -43,6 +45,15 @@ function LoginInner() {
     if (hydrated && session && !justSignedIn) router.replace(next ?? "/progress");
   }, [hydrated, session, justSignedIn, next, router]);
 
+  // the first time someone heads for sign-up, explain the pause up front
+  const explainedRef = useRef(false);
+  useEffect(() => {
+    if (mode !== "signup" || !READ_ONLY || explainedRef.current) return;
+    explainedRef.current = true;
+    const t = window.setTimeout(() => useSiteNotice.getState().showPaused("create-account"), 350);
+    return () => window.clearTimeout(t);
+  }, [mode]);
+
   function switchTo(m: Mode) {
     setMode(m);
     const qs = new URLSearchParams(params.toString());
@@ -62,7 +73,7 @@ function LoginInner() {
     <div className="container-page py-10 md:py-16">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-14">
         <section className="mx-auto w-full max-w-xl lg:mx-0">
-          <p className="font-mono text-xs tracking-wide text-ink-faint">
+          <p className="text-xs font-semibold text-ink-faint">
             {mode === "signin" ? "welcome back" : "new account"}
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight md:text-5xl">
@@ -117,10 +128,10 @@ function LoginInner() {
           )}
         </section>
 
-        <aside className="relative hidden overflow-hidden rounded-[28px] bg-ink p-8 text-white lg:flex lg:flex-col lg:self-start lg:sticky lg:top-24">
-          <div className="absolute inset-0 bg-soft-grid opacity-[0.07]" />
+        <aside className="relative isolate hidden overflow-hidden rounded-[28px] bg-[#15122b] p-8 text-white shadow-lifted lg:flex lg:flex-col lg:self-start lg:sticky lg:top-24">
+          <NightStage pieces="none" className="-z-10" />
           <div className="relative flex flex-col gap-8">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">
+            <p className="text-xs font-semibold text-white/50">
               {mode === "signin" ? "fingerspelled" : "your name, in your hands"}
             </p>
 

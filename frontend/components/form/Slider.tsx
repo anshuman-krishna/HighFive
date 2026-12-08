@@ -49,7 +49,7 @@ export function Slider({
             className="pointer-events-none absolute -top-4 flex -translate-x-1/2 flex-col items-center"
             style={{ left: `${pct(reference.value)}%` }}
           >
-            <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-wider text-ink-faint">
+            <span className="whitespace-nowrap text-[11px] font-semibold text-ink-faint">
               {reference.label}
             </span>
             <span className="h-4 w-px bg-ink/30" />

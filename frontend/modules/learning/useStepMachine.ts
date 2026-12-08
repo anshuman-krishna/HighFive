@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useJourney } from "@/lib/journey";
+import { localProgressResult } from "@/lib/local-progress";
+import { READ_ONLY } from "@/lib/site-status";
 import { useAppStore, useStepMachineState } from "@/lib/store";
 import type { CompareResult } from "@/modules/mirror/comparator";
 import { postProgress } from "@/services/api";
@@ -75,22 +78,27 @@ export function useStepMachine({
     if (lastPostedStepRef.current === stepIndex) return;
     lastPostedStepRef.current = stepIndex;
 
-    void postProgress({
+    const payload = {
       profileId,
       routineId,
       gestureId: currentGestureId,
       accuracy: bestAccuracy,
-      band: "correct",
+      band: "correct" as const,
       attempts: Math.max(attempts, 1),
       succeeded: true,
       completedRoutine: isFinalStep,
       incorrectPoints: lastIncorrectRef.current,
-    })
+    };
+    useJourney.getState().recordWin(currentGestureId, bestAccuracy);
+    if (READ_ONLY) {
+      applyProgressResult(localProgressResult(useAppStore.getState().summary, payload));
+      return;
+    }
+    void postProgress(payload)
       .then((res) => {
         if (res) applyProgressResult(res);
       })
-      .catch(() => {
-      });
+      .catch(() => {});
   }, [
     status,
     routineId,

@@ -70,7 +70,7 @@ export default function EducatorPage() {
   return (
     <div className="container-page flex flex-col gap-8 py-12">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">educator</p>
+        <p className="text-xs font-semibold text-ink-faint">educator</p>
         <h1 className="font-display text-3xl font-bold md:text-4xl">
           coaching view
         </h1>
@@ -129,7 +129,7 @@ function ProfilePicker({
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-xs uppercase tracking-widest text-ink-faint">viewing</span>
+      <span className="text-xs font-semibold text-ink-faint">viewing</span>
       {profiles.map((p) => {
         const active = p.id === selectedId;
         return (
@@ -138,7 +138,7 @@ function ProfilePicker({
             onClick={() => onSelect(p.id)}
             className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
               active
-                ? "border-brand-500 bg-brand-500 text-white shadow-soft"
+                ? "border-brand-500 bg-brand-500 text-ink shadow-soft"
                 : "border-ink/10 bg-white text-ink-soft hover:border-ink/30"
             }`}
           >
@@ -185,8 +185,8 @@ function StatsRow({
       <Stat label="samples" value={sampleSize.toString()} />
       <Stat label="streak" value={`${streak}d`} accent={streak > 0} />
       <Stat label="level" value={level.toString()} />
-      <div className="col-span-2 md:col-span-5 rounded-3xl border border-ink/5 bg-white p-4 shadow-soft">
-        <p className="text-xs uppercase tracking-widest text-ink-faint">weakest gesture</p>
+      <div className="col-span-2 md:col-span-5 hf-panel p-4">
+        <p className="text-xs font-semibold text-ink-faint">weakest gesture</p>
         <p className="mt-1 font-display text-lg">
           {weakest ? weakest.replace(/_/g, " ") : "no focus area yet"}
         </p>
@@ -210,7 +210,7 @@ function Stat({
         accent ? "bg-accent-peach/60" : "bg-white border border-ink/5"
       }`}
     >
-      <p className="text-xs uppercase tracking-widest text-ink-faint">{label}</p>
+      <p className="text-xs font-semibold text-ink-faint">{label}</p>
       <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</p>
     </div>
   );
@@ -229,8 +229,8 @@ function WeakGestureTable({
     );
   }
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
-      <p className="text-xs uppercase tracking-widest text-ink-faint">weak gestures</p>
+    <div className="hf-panel p-6">
+      <p className="text-xs font-semibold text-ink-faint">weak gestures</p>
       <p className="font-display text-lg">ranked by lowest success rate</p>
       <ul className="mt-4 flex flex-col gap-2">
         {weak.map((w) => (

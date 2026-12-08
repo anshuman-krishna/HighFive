@@ -1,4 +1,6 @@
 import type { CompareResult } from "@/modules/mirror/comparator";
+import type { HandMode } from "@/modules/mirror/hands";
+import type { ReadingNote } from "@/modules/mirror/scoring";
 import { EXCELLENT_ACCURACY, GREAT_ACCURACY, qualityFor } from "./adaptive";
 
 const FINGER_POINTS: Record<string, number[]> = {
@@ -27,11 +29,31 @@ export type Coach = {
   detail?: string;
 };
 
+export function noteCoach(note: ReadingNote, mode: HandMode, defaultHint: string): Coach | null {
+  if (note === "wrong-hand") {
+    return {
+      headline: `we're only watching your ${mode} hand right now.`,
+      detail: "switch hands, or pick \"both hands\" above to use either one.",
+    };
+  }
+  if (note === "add-second-hand") {
+    return {
+      headline: "this sign uses both hands, bring your other hand in.",
+      detail: "prefer one hand? pick \"left only\" or \"right only\" to practise just the moving hand.",
+    };
+  }
+  return null;
+}
+
 export function coachFor(
   result: CompareResult | null,
   hasHand: boolean,
   defaultHint: string,
+  note: ReadingNote = null,
+  mode: HandMode = "both",
 ): Coach {
+  const special = noteCoach(note, mode, defaultHint);
+  if (special) return special;
   if (!hasHand) {
     return {
       headline: "hold your hand in the frame.",

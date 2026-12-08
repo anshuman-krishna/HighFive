@@ -10,6 +10,7 @@ import { Switch, TextArea, TextInput } from "@/components/form/inputs";
 import { Slider } from "@/components/form/Slider";
 import { addDays, dayKey, formatMinutes, shortDate } from "@/lib/dates";
 import { usePracticeStore } from "@/lib/practice-store";
+import { allowWrite } from "@/lib/site-status";
 import { useAppStore } from "@/lib/store";
 import { fetchProgress } from "@/services/api";
 import { savePlan, type LearningPlan, type PlanInput } from "@/services/goals";
@@ -140,6 +141,7 @@ export function PlanForm({ profileId, ownerName, existing, currentAccuracy, onSa
       setShowErrors(true);
       return;
     }
+    if (!allowWrite("save-plan")) return;
     setBusy(true);
     const { storePlan, applySnapshot } = usePracticeStore.getState();
     const stamp = new Date().toISOString();
@@ -418,7 +420,7 @@ export function PlanForm({ profileId, ownerName, existing, currentAccuracy, onSa
               />
             </Field>
 
-            <div className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-white p-5">
+            <div className="flex flex-col gap-4 hf-panel p-5">
               <Switch
                 id="plan-reminder-toggle"
                 checked={reminderOn}

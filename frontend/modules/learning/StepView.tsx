@@ -2,9 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { NightStage } from "@/components/depth/NightStage";
+import { HandModePicker } from "@/components/HandModePicker";
+import { useHandMode } from "@/lib/hand-mode";
+import { CameraMessage } from "@/modules/camera/CameraMessage";
+import { useCamera } from "@/modules/camera/useCamera";
 import { AccuracyBadge } from "@/modules/mirror/AccuracyBadge";
-import { SkeletonOverlay } from "@/modules/mirror/SkeletonOverlay";
-import { type GestureId } from "@/modules/mirror/gestures";
+import { SkeletonOverlay, toOverlayHands } from "@/modules/mirror/SkeletonOverlay";
+import { isTwoHand, signTitle } from "@/modules/mirror/signs";
 import { useHandTracker } from "@/modules/mirror/useHandTracker";
 import { useAppStore, useStepMachineState } from "@/lib/store";
 import type { Routine, RoutineStep } from "@/services/api";
@@ -32,20 +37,9 @@ type Props = {
   onExit: () => void;
 };
 
-type CameraState =
-  | "idle"
-  | "requesting"
-  | "live"
-  | "denied"
-  | "unsupported"
-  | "disconnected";
-
 export function StepView({ routine, onComplete, onExit }: Props) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
-  const [cameraError, setCameraError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(3);
+  const handMode = useHandMode((s) => s.mode);
   const [skipping, setSkipping] = useState(false);
 
   const stepIndex = useStepMachineState((s) => s.stepIndex);
@@ -59,6 +53,11 @@ export function StepView({ routine, onComplete, onExit }: Props) {
   const advance = useAppStore((s) => s.advance);
   const exitRoutine = useAppStore((s) => s.exitRoutine);
 
+  const camera = useCamera({ onLive: enterAttempt });
+  const { videoRef } = camera;
+  const cameraState = camera.state;
+  const cameraError = camera.error;
+
   const totalAttemptsRef = useRef(0);
   const allAccuraciesRef = useRef<number[]>([]);
   const stepScoresRef = useRef<StepScore[]>([]);
@@ -66,7 +65,8 @@ export function StepView({ routine, onComplete, onExit }: Props) {
 
   const currentStep: RoutineStep | null =
     stepIndex < routine.steps.length ? routine.steps[stepIndex] : null;
-  const gestureId = (currentStep?.gesture_id ?? "hello") as GestureId;
+  const gestureId = currentStep?.gesture_id ?? "hello";
+  const twoHands = isTwoHand(gestureId);
 
   const difficulty = difficultyFor(fails);
   const cadenceMs = loopCadenceFor(difficulty);
@@ -74,6 +74,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
   const tracker = useHandTracker({
     videoRef,
     gestureId,
+    handMode,
     enabled: cameraState === "live" && status === "attempting",
   });
 
@@ -158,70 +159,17 @@ export function StepView({ routine, onComplete, onExit }: Props) {
     return () => window.clearTimeout(handle);
   }, [skipping, goToNextOrComplete]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    return () => {
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-      if (video) video.srcObject = null;
-    };
-  }, []);
-
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
-  }, []);
-
-  const startCamera = useCallback(async () => {
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setCameraState("unsupported");
-      setCameraError("this browser does not support camera access.");
-      return;
-    }
-    setCameraState("requesting");
-    setCameraError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      stream.getTracks().forEach((track) => {
-        track.addEventListener(
-          "ended",
-          () => {
-            if (streamRef.current === stream) {
-              streamRef.current = null;
-              setCameraState("disconnected");
-              setCameraError("the camera disconnected. tap start to reconnect.");
-            }
-          },
-          { once: true },
-        );
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraState("live");
-      enterAttempt();
-    } catch (err) {
-      setCameraState("denied");
-      setCameraError(err instanceof Error ? err.message : "camera access was denied.");
-    }
-  }, [enterAttempt]);
-
+  const stopCamera = camera.stop;
   const handleExit = useCallback(() => {
-    stopStream();
+    stopCamera();
     exitRoutine();
     onExit();
-  }, [stopStream, exitRoutine, onExit]);
+  }, [stopCamera, exitRoutine, onExit]);
 
   const hasHand = tracker.frame.landmarks != null;
   const coach = useMemo(
-    () => coachFor(tracker.frame.result, hasHand, currentStep?.hint ?? ""),
-    [tracker.frame.result, hasHand, currentStep?.hint],
+    () => coachFor(tracker.frame.result, hasHand, currentStep?.hint ?? "", tracker.frame.note, handMode),
+    [tracker.frame.result, hasHand, currentStep?.hint, tracker.frame.note, handMode],
   );
 
   if (!currentStep) return null;
@@ -232,13 +180,23 @@ export function StepView({ routine, onComplete, onExit }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="flex flex-col gap-4">
-        <div className="rounded-3xl border border-ink/5 bg-white p-5 shadow-soft">
-          <span className="font-mono text-xs tracking-wide text-ink-faint">target · {currentStep.gesture_id}</span>
+        <div className="hf-panel p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+              step {stepIndex + 1} of {routine.steps.length}
+            </span>
+            <span className="text-xs text-ink-faint">sign · {signTitle(gestureId)}</span>
+            {twoHands && (
+              <span className="rounded-full bg-accent-lilac/40 px-2 py-0.5 text-xs font-medium text-ink-soft">
+                two hands
+              </span>
+            )}
+          </div>
           <h3 className="mt-3 font-display text-2xl font-semibold">{currentStep.prompt}</h3>
           <p className="mt-1 text-ink-soft">{currentStep.hint}</p>
         </div>
 
-        <DemoLoop gestureId={gestureId} title={currentStep.gesture_id} cadenceMs={cadenceMs} />
+        <DemoLoop gestureId={gestureId} title={signTitle(gestureId)} cadenceMs={cadenceMs} />
 
         {(fails >= HINT_AT_FAILS || status === "stuck") && (
           <AdaptiveStrip fails={fails} difficulty={difficulty} />
@@ -246,7 +204,7 @@ export function StepView({ routine, onComplete, onExit }: Props) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="relative overflow-hidden rounded-3xl border border-ink/5 bg-ink shadow-soft">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#15122b] shadow-lifted ring-1 ring-ink/10">
           <div className="relative aspect-video w-full">
             <video
               ref={videoRef}
@@ -264,16 +222,18 @@ export function StepView({ routine, onComplete, onExit }: Props) {
                   visible={showGhost}
                 />
                 <SkeletonOverlay
-                  landmarks={tracker.frame.landmarks}
-                  incorrectPoints={tracker.frame.result?.incorrectPoints ?? []}
-                  band={tracker.frame.result?.band ?? null}
+                  hands={toOverlayHands(tracker.frame.hands)}
+                  ignored={tracker.frame.ignored}
                 />
               </>
             )}
 
             {cameraState !== "live" && (
-              <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ink via-ink to-brand-700 text-white">
-                <CameraMessage state={cameraState} error={cameraError} />
+              <div className="absolute inset-0 grid place-items-center text-white">
+                <NightStage pieces="none" />
+                <div className="relative">
+                  <CameraMessage state={cameraState} error={cameraError} idleHint="tap start practice when you're ready." />
+                </div>
               </div>
             )}
 
@@ -307,8 +267,8 @@ export function StepView({ routine, onComplete, onExit }: Props) {
           {skipping && <SkipBanner />}
         </div>
 
-        <div className="rounded-3xl border border-ink/5 bg-white p-5 shadow-soft">
-          <p className="text-sm uppercase tracking-widest text-ink-faint">coach</p>
+        <div className="hf-panel p-5">
+          <p className="text-xs font-semibold text-brand-700">coach</p>
           <p className="mt-1 font-display text-lg">{coach.headline}</p>
           {(coach.detail || detailedHint) && (
             <p className="mt-2 text-ink-soft">
@@ -317,14 +277,26 @@ export function StepView({ routine, onComplete, onExit }: Props) {
           )}
         </div>
 
+        <div className="hf-panel p-4">
+          <HandModePicker
+            note={
+              twoHands && handMode === "both"
+                ? "this step uses both hands. either one can lead."
+                : twoHands
+                  ? `practising just the moving hand with your ${handMode} hand.`
+                  : null
+            }
+          />
+        </div>
+
         <div className="flex flex-wrap items-center gap-3">
           {cameraState !== "live" ? (
             <Button
-              onClick={startCamera}
+              onClick={camera.start}
               size="lg"
               disabled={cameraState === "requesting"}
             >
-              {cameraState === "requesting" ? "requesting…" : "start practice"}
+              {cameraState === "requesting" ? "opening camera…" : "start practice"}
             </Button>
           ) : (
             <>
@@ -339,11 +311,13 @@ export function StepView({ routine, onComplete, onExit }: Props) {
               </Button>
             </>
           )}
-          <span className="text-sm text-ink-faint">
-            attempts · {attempts}
-            {fails >= SLOW_MODE_AT_FAILS && " · slow mode"}
-            {fails >= GHOST_AT_FAILS && " · ghost guide on"}
-          </span>
+          {cameraState === "live" && (
+            <span className="text-sm text-ink-faint">
+              {attempts} {attempts === 1 ? "try" : "tries"}
+              {fails >= SLOW_MODE_AT_FAILS && " · slowed down"}
+              {fails >= GHOST_AT_FAILS && " · guide hand on"}
+            </span>
+          )}
         </div>
       </div>
     </div>
@@ -358,19 +332,19 @@ function AdaptiveStrip({
   difficulty: "normal" | "hint" | "slow" | "ghost";
 }) {
   const items: { label: string; active: boolean }[] = [
-    { label: `detailed hint · ${HINT_AT_FAILS} fails`, active: fails >= HINT_AT_FAILS },
-    { label: `slow loop · ${SLOW_MODE_AT_FAILS} fails`, active: fails >= SLOW_MODE_AT_FAILS },
-    { label: `ghost hand · ${GHOST_AT_FAILS} fails`, active: fails >= GHOST_AT_FAILS },
+    { label: "extra tips", active: fails >= HINT_AT_FAILS },
+    { label: "slower demo", active: fails >= SLOW_MODE_AT_FAILS },
+    { label: "guide hand", active: fails >= GHOST_AT_FAILS },
   ];
   return (
-    <div className="rounded-3xl border border-ink/5 bg-surface-muted p-4">
-      <p className="text-xs uppercase tracking-widest text-ink-faint">adaptive guidance</p>
+    <div className="hf-panel p-4">
+      <p className="text-xs font-semibold text-ink-soft">helping out</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {items.map((item) => (
           <span
             key={item.label}
             className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-              item.active ? "bg-brand-500 text-white" : "bg-white text-ink-soft"
+              item.active ? "bg-brand-500 text-ink" : "bg-white text-ink-soft"
             }`}
           >
             {item.label}
@@ -378,7 +352,9 @@ function AdaptiveStrip({
         ))}
       </div>
       <p className="mt-2 text-xs text-ink-faint">
-        staying at <span className="font-medium">{difficulty}</span> mode, take your time.
+        {difficulty === "ghost"
+          ? "follow the dotted hand on the camera, then match it."
+          : "no rush. the more tries it takes, the more help appears."}
       </p>
     </div>
   );
@@ -396,10 +372,10 @@ function SuccessBanner({
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center bg-ink/55 px-6 text-center backdrop-blur-sm">
       <div className="text-white">
-        <p className="font-display text-4xl font-bold md:text-5xl">you got it · {pct}% accurate</p>
+        <p className="font-display text-4xl font-bold md:text-5xl">you got it! {pct}% match</p>
         {isFinalStep ? (
           <p className="mt-2 font-display text-lg text-white/90">
-            great set, tallying your score in {countdown}
+            lovely work, adding up your score in {countdown}
           </p>
         ) : (
           <p className="mt-2 font-display text-lg text-white/90">
@@ -418,7 +394,7 @@ function SkipBanner() {
       <div className="text-white">
         <p className="font-display text-3xl font-bold md:text-4xl">no worries</p>
         <p className="mt-2 font-display text-lg text-white/90">
-          we'll get back to this later, moving onto the next one
+          we&apos;ll come back to this one, moving on to the next
         </p>
       </div>
     </div>
@@ -428,50 +404,5 @@ function SkipBanner() {
 function SuccessGlow() {
   return (
     <div className="pointer-events-none absolute inset-0 animate-[ping_800ms_ease-out_1] rounded-3xl ring-4 ring-accent-mint/70" />
-  );
-}
-
-function CameraMessage({
-  state,
-  error,
-}: {
-  state: CameraState;
-  error: string | null;
-}) {
-  if (state === "denied") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera permission was blocked.</p>
-        <p className="mt-2 text-sm text-white/70">{error}</p>
-      </div>
-    );
-  }
-  if (state === "unsupported") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera not supported here.</p>
-        <p className="mt-2 text-sm text-white/70">{error}</p>
-      </div>
-    );
-  }
-  if (state === "disconnected") {
-    return (
-      <div className="max-w-md px-8 text-center">
-        <p className="font-display text-lg">camera dropped out.</p>
-        <p className="mt-2 text-sm text-white/70">
-          {error ?? "we lost the camera signal. tap start practice to reconnect."}
-        </p>
-      </div>
-    );
-  }
-  if (state === "requesting") {
-    return <p className="font-display text-lg">asking your browser for camera access…</p>;
-  }
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10 font-mono text-sm font-bold">cam</div>
-      <p className="font-display text-lg">camera is off</p>
-      <p className="text-sm text-white/70">tap start practice to begin.</p>
-    </div>
   );
 }

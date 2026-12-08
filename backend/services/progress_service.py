@@ -86,64 +86,23 @@ class ProgressService:
             lambda: deque(maxlen=per_profile_capacity)
         )
         self._completed_routines: dict[str, set[str]] = defaultdict(set)
+        # best clean accuracy per sign, which the site turns into stars
+        self._sign_best: dict[str, dict[str, float]] = defaultdict(dict)
         self._state: dict[str, ProfileState] = defaultdict(ProfileState)
         if seed_demo:
             self._seed_demo()
 
 
     def _seed_demo(self) -> None:
-        import random
+        from services.demo_data import seed_progress
 
-        from services.profile_service import profile_service
-        from services.routine_service import _SEED as routine_seed
+        seed_progress(self)
 
-        learners = [p for p in profile_service.list_profiles() if p.role.value == "child"]
-        routines = [r for r in routine_seed if len(r.steps) >= 2]
-        if not learners or not routines:
-            return
-
-        rng = random.Random(20260615)
-        now = datetime.now(timezone.utc)
-        for idx, learner in enumerate(learners):
-            days = 5 + idx * 2
-            for day_offset in range(days, -1, -1):
-                when = (now - timedelta(days=day_offset)).replace(
-                    hour=12, minute=rng.randint(0, 59), second=0, microsecond=0
-                )
-                for _ in range(rng.randint(1, 3)):
-                    routine = rng.choice(routines)
-                    last = len(routine.steps) - 1
-                    for i, step in enumerate(routine.steps):
-                        accuracy = round(rng.uniform(0.52, 0.99), 4)
-                        succeeded = accuracy >= 0.5
-                        incorrect = (
-                            []
-                            if accuracy >= 0.9
-                            else sorted(rng.sample(range(1, 21), rng.randint(1, 3)))
-                        )
-                        band = (
-                            "correct"
-                            if accuracy >= 0.85
-                            else "partial"
-                            if accuracy >= 0.5
-                            else "incorrect"
-                        )
-                        self.record(
-                            ProgressRecord(
-                                profile_id=learner.id,
-                                routine_id=routine.id,
-                                gesture_id=step.gesture_id,
-                                accuracy=accuracy,
-                                band=band,
-                                attempts=rng.randint(1, 3),
-                                succeeded=succeeded,
-                                incorrect_points=incorrect,
-                                tz_offset_minutes=0,
-                                created_at=when,
-                            ),
-                            completed_routine=(i == last and succeeded),
-                        )
-
+    def reset(self) -> None:
+        self._logs.clear()
+        self._completed_routines.clear()
+        self._sign_best.clear()
+        self._state.clear()
 
     def record(
         self,
@@ -165,6 +124,8 @@ class ProgressService:
         self._bump_streak(state, today)
 
         if record.succeeded:
+            best = self._sign_best[record.profile_id]
+            best[record.gesture_id] = max(best.get(record.gesture_id, 0.0), round(record.accuracy, 4))
             self._award_xp_for_step(state, record)
             self._bump_daily_goal(state, today)
             if record.accuracy >= PERFECT_ACCURACY_THRESHOLD:
@@ -214,6 +175,10 @@ class ProgressService:
         else:
             daily_progress = state.daily_progress
 
+        # a streak survives until the end of the day after the last session
+        last = state.last_active_date
+        streak = state.current_streak if last is not None and last >= today - timedelta(days=1) else 0
+
         return ProgressSummary(
             profile_id=profile_id,
             total_attempts=total,
@@ -221,7 +186,8 @@ class ProgressService:
             avg_accuracy=avg_accuracy,
             best_accuracy=best,
             routines_completed=sorted(self._completed_routines.get(profile_id, set())),
-            current_streak=state.current_streak,
+            sign_best=dict(self._sign_best.get(profile_id, {})),
+            current_streak=streak,
             longest_streak=state.longest_streak,
             last_active_date=state.last_active_date,
             total_xp=state.total_xp,
@@ -237,7 +203,7 @@ class ProgressService:
                 progress=daily_progress,
                 date=today,
             ),
-            streak_days=state.current_streak,
+            streak_days=streak,
         )
 
 
@@ -279,7 +245,7 @@ class ProgressService:
                 code=definition.code,
                 title=definition.title,
                 description=definition.description,
-                unlocked_at=datetime.now(timezone.utc),
+                unlocked_at=record.created_at,
             )
 
         if record.succeeded:

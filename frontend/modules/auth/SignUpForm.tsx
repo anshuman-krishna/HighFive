@@ -5,9 +5,10 @@ import { Button } from "@/components/Button";
 import { Field, describedBy } from "@/components/form/Field";
 import { ChoiceCards, Segmented } from "@/components/form/choices";
 import { Checkbox, PasswordInput, TextInput } from "@/components/form/inputs";
+import { allowWrite, READ_ONLY, useSiteNotice } from "@/lib/site-status";
 import { AVATAR_BG, AVATAR_KEYS, initialOf } from "@/modules/profile/avatar";
-import { AuthError, register, type AccountRole, type AuthSession } from "@/services/auth";
 import type { ProfileAgeGroup, ProfileAvatarKey } from "@/services/api";
+import { AuthError, register, type AccountRole, type AuthSession } from "@/services/auth";
 import { passwordProblem, strengthOf } from "./password";
 import { EMAIL_RE, completeSignIn } from "./session";
 
@@ -72,6 +73,7 @@ export function SignUpForm({ onDone, onSwitch, onDraft }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!allowWrite("create-account")) return;
     setSubmitted(true);
     const firstBad = (Object.keys(all) as (keyof Errors)[]).find((k) => all[k]);
     if (firstBad || !role || busy) {
@@ -103,6 +105,7 @@ export function SignUpForm({ onDone, onSwitch, onDraft }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-7">
+      {READ_ONLY && <PausedBanner />}
       <Field id="signup-role" label="who's this account for?" as="fieldset" error={show("role")}>
         <div id="signup-role" tabIndex={-1} className="outline-none">
           <ChoiceCards
@@ -291,5 +294,26 @@ export function SignUpForm({ onDone, onSwitch, onDraft }: Props) {
         </button>
       </p>
     </form>
+  );
+}
+
+function PausedBanner() {
+  const showPaused = useSiteNotice((s) => s.showPaused);
+  return (
+    <div className="hf-rebuild-gradient rounded-2xl p-[1.5px]">
+      <div className="flex flex-col gap-2 rounded-[calc(1rem-1.5px)] bg-white/95 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-ink-soft">
+          <span className="font-semibold text-ink">sign-ups are paused</span> while we rebuild the
+          database. the demo family account works, and learning is free without one.
+        </p>
+        <button
+          type="button"
+          onClick={() => showPaused("create-account")}
+          className="shrink-0 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink/85"
+        >
+          what does that mean?
+        </button>
+      </div>
+    </div>
   );
 }

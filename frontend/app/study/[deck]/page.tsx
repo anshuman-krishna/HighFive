@@ -44,7 +44,7 @@ export default function StudyDeckPage({ params }: { params: Promise<{ deck: stri
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs tracking-widest text-ink-faint">
+            <p className="text-xs font-semibold text-ink-faint">
               study · no camera needed
             </p>
             <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">{deck.title}</h1>
@@ -61,12 +61,12 @@ export default function StudyDeckPage({ params }: { params: Promise<{ deck: stri
         </div>
       </header>
 
-      <div className="flex gap-2">
+      <div role="tablist" aria-label="study mode" className="inline-flex self-start rounded-full bg-white/80 p-1 shadow-soft ring-1 ring-ink/5">
         <ModeTab active={mode === "learn"} onClick={() => setMode("learn")}>
-          learn
+          🃏 learn the cards
         </ModeTab>
         <ModeTab active={mode === "quiz"} onClick={() => setMode("quiz")}>
-          quiz
+          ⚡ quiz with combos
         </ModeTab>
       </div>
 
@@ -89,7 +89,7 @@ export default function StudyDeckPage({ params }: { params: Promise<{ deck: stri
 function ProgressStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col items-end">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">{label}</dt>
+      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
       <dd className="font-display text-xl font-bold tracking-tight">{value}</dd>
     </div>
   );
@@ -107,8 +107,10 @@ function ModeTab({
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
-      className={`pill transition ${active ? "bg-ink text-white" : "bg-white text-ink-soft hover:text-ink"}`}
+      className={`rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-ink text-white shadow-soft" : "text-ink-soft hover:text-ink"}`}
     >
       {children}
     </button>
@@ -161,7 +163,7 @@ function BrowseRun({
 
   if (done) {
     return (
-      <div className="flex flex-col items-center gap-5 rounded-3xl border border-ink/10 bg-white p-8 text-center shadow-soft">
+      <div className="flex flex-col items-center gap-5 hf-panel p-8 text-center shadow-soft">
         <span className="text-5xl" aria-hidden>
           {gotIt === queue.length ? "🌟" : "📚"}
         </span>
@@ -195,7 +197,7 @@ function BrowseRun({
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <span className="font-mono text-xs tracking-widest text-ink-faint">
+      <span className="text-xs font-semibold text-ink-faint">
         card {index + 1} / {queue.length}
       </span>
       <StudyCard card={card} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />

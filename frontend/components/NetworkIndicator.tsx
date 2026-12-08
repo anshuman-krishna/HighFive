@@ -13,7 +13,7 @@ export function NetworkIndicator() {
       role="status"
       aria-live="polite"
       className={[
-        "hidden items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest md:inline-flex",
+        "hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold md:inline-flex",
         offline
           ? "border-accent-peach/50 bg-accent-peach/15 text-ink"
           : "border-accent-mint/50 bg-accent-mint/15 text-ink",

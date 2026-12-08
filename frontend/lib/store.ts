@@ -103,9 +103,10 @@ export const useAppStore = create<AppState>()(
           const fails = succeeded ? state.fails : state.fails + 1;
           const bestAccuracy = Math.max(state.bestAccuracy, accuracy);
           const status: StepStatus = succeeded ? "success" : state.status;
+          // a clap for each step; the full dance is saved for finishing the lesson
           const mascotMood: MascotMood = succeeded
-            ? "celebrating"
-            : fails >= 4
+            ? "happy"
+            : fails === 4 || fails === 10
               ? "encouraging"
               : state.mascotMood;
           return { attempts, fails, bestAccuracy, status, mascotMood };

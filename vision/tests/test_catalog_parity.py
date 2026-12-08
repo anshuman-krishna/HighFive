@@ -55,12 +55,12 @@ def test_catalogs_agree() -> None:
         return
 
     recipes = _parse_recipes(source)
-    assert len(recipes) >= 50, f"only parsed {len(recipes)} recipes — ts format changed?"
+    assert len(recipes) >= 50, f"only parsed {len(recipes)} recipes, ts format changed?"
 
     ts_ids = set(recipes)
     py_ids = set(GESTURES)
     assert ts_ids == py_ids, (
-        f"id drift — only in ts: {sorted(ts_ids - py_ids)}, "
+        f"id drift, only in ts: {sorted(ts_ids - py_ids)}, "
         f"only in python: {sorted(py_ids - ts_ids)}"
     )
 
@@ -92,7 +92,24 @@ def test_state_libraries_agree() -> None:
 
 if __name__ == "__main__":
     test_catalogs_agree()
-    print("ok — test_catalogs_agree")
+    print("ok, test_catalogs_agree")
     test_state_libraries_agree()
-    print("ok — test_state_libraries_agree")
-    print(f"\ncatalogs in sync — {len(GESTURES)} gestures, both sides.")
+    print("ok, test_state_libraries_agree")
+    print(f"\ncatalogs in sync, {len(GESTURES)} gestures, both sides.")
+
+
+_SIGNS_TS = _GESTURES_TS.with_name("signs.ts")
+_TWO_HAND_LINE = re.compile(r'id: "(both_\w+)",\s*title: "[^"]*",\s*lead: "(\w+)",\s*base: "(\w+)"')
+
+
+def test_two_hand_catalogs_agree() -> None:
+    from vision.gestures.samples import TWO_HAND_SIGNS
+
+    if not _SIGNS_TS.exists():
+        print("skipped, frontend folder not found")
+        return
+    ts = {sid: (lead, base) for sid, lead, base in _TWO_HAND_LINE.findall(_SIGNS_TS.read_text())}
+    assert len(ts) >= 20, f"only parsed {len(ts)} two-hand signs, signs.ts format changed?"
+    assert ts == TWO_HAND_SIGNS
+    for lead, base in TWO_HAND_SIGNS.values():
+        assert lead in GESTURES and base in GESTURES

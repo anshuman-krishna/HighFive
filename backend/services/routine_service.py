@@ -6,7 +6,7 @@ _SEED: list[Routine] = [
     Routine(
         id="greet-family",
         name="greet your family",
-        description="a gentle wave to say hi — one step, warm vibe.",
+        description="a gentle wave to say hi, one step, warm vibe.",
         scenario_tag="daily",
         steps=[
             RoutineStep(
@@ -19,7 +19,7 @@ _SEED: list[Routine] = [
     Routine(
         id="ask-water",
         name="i need water",
-        description="greet, then ask — two steps, a tiny conversation.",
+        description="greet, then ask, two steps, a tiny conversation.",
         scenario_tag="daily",
         steps=[
             RoutineStep(
@@ -30,20 +30,20 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="water",
                 prompt="now ask for 'water'",
-                hint="'w' shape — index, middle, ring up; thumb across palm.",
+                hint="'w' shape, index, middle, ring up; thumb across palm.",
             ),
         ],
     ),
     Routine(
         id="mealtime-hello-water",
         name="mealtime warmup",
-        description="say hello, then ask for water — practice the whole sequence.",
+        description="say hello, then ask for water, practice the whole sequence.",
         scenario_tag="mealtime",
         steps=[
             RoutineStep(
                 gesture_id="hello",
                 prompt="greet",
-                hint="open palm — hold for a beat.",
+                hint="open palm, hold for a beat.",
             ),
             RoutineStep(
                 gesture_id="water",
@@ -53,20 +53,20 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="hello",
                 prompt="wave to close",
-                hint="same hello — friendly and relaxed.",
+                hint="same hello, friendly and relaxed.",
             ),
         ],
     ),
     Routine(
         id="basic-conversation",
         name="basic conversation",
-        description="greet, thank, apologise — the politeness loop every learner needs.",
+        description="greet, thank, apologise, the politeness loop every learner needs.",
         scenario_tag="daily",
         steps=[
             RoutineStep(
                 gesture_id="hello",
                 prompt="sign 'hello'",
-                hint="open palm up — say hi.",
+                hint="open palm up, say hi.",
             ),
             RoutineStep(
                 gesture_id="thank_you",
@@ -81,14 +81,14 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="sorry",
                 prompt="sign 'sorry'",
-                hint="closed fist on chest — small circle.",
+                hint="closed fist on chest, small circle.",
             ),
         ],
     ),
     Routine(
         id="at-home",
         name="at home",
-        description="everyday needs around the house — food, water, rest.",
+        description="everyday needs around the house, food, water, rest.",
         scenario_tag="home",
         steps=[
             RoutineStep(
@@ -116,7 +116,7 @@ _SEED: list[Routine] = [
     Routine(
         id="emergency-help",
         name="emergency help",
-        description="urgent signs — help, stop, pain. practise them steady.",
+        description="urgent signs, help, stop, pain. practise them steady.",
         scenario_tag="safety",
         steps=[
             RoutineStep(
@@ -150,7 +150,7 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="school",
                 prompt="sign 'school'",
-                hint="flat palms clapping — calling attention.",
+                hint="flat palms clapping, calling attention.",
             ),
             RoutineStep(
                 gesture_id="friend",
@@ -160,7 +160,7 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="finished",
                 prompt="sign 'finished'",
-                hint="open palms flipped outward — day's done.",
+                hint="open palms flipped outward, day's done.",
             ),
         ],
     ),
@@ -183,7 +183,7 @@ _SEED: list[Routine] = [
             RoutineStep(
                 gesture_id="pain",
                 prompt="sign 'pain'",
-                hint="index out — firm jab.",
+                hint="index out, firm jab.",
             ),
             RoutineStep(
                 gesture_id="help",
@@ -200,18 +200,18 @@ _SEED: list[Routine] = [
     Routine(
         id="play-time",
         name="play time",
-        description="hang out with friends — invite, play, and wrap up.",
+        description="hang out with friends, invite, play, and wrap up.",
         scenario_tag="family",
         steps=[
             RoutineStep(
                 gesture_id="come",
                 prompt="beckon a friend",
-                hint="index finger beckoning — palm up.",
+                hint="index finger beckoning, palm up.",
             ),
             RoutineStep(
                 gesture_id="play",
                 prompt="sign 'play'",
-                hint="'y' hand — thumb and pinky out, shake.",
+                hint="'y' hand, thumb and pinky out, shake.",
             ),
             RoutineStep(
                 gesture_id="more",
@@ -228,20 +228,20 @@ _SEED: list[Routine] = [
     Routine(
         id="morning-routine",
         name="morning routine",
-        description="wake-up sequence — greet, ask for breakfast, head out.",
+        description="wake-up sequence, greet, ask for breakfast, head out.",
         scenario_tag="home",
         steps=[
             RoutineStep(gesture_id="hello", prompt="say 'hello'", hint="open palm wave."),
             RoutineStep(gesture_id="eat", prompt="ask to 'eat'", hint="flat hand, fingertips tapping toward the mouth."),
             RoutineStep(gesture_id="drink", prompt="ask to 'drink'", hint="c-shape hand tilted back to your lips."),
             RoutineStep(gesture_id="school", prompt="sign 'school'", hint="flat palms clapping twice."),
-            RoutineStep(gesture_id="go", prompt="sign 'go'", hint="index finger out, thumb up — off you go."),
+            RoutineStep(gesture_id="go", prompt="sign 'go'", hint="index finger out, thumb up, off you go."),
         ],
     ),
     Routine(
         id="bedtime-routine",
         name="bedtime routine",
-        description="wind-down — finish the day, ask for water, head to bed.",
+        description="wind-down, finish the day, ask for water, head to bed.",
         scenario_tag="home",
         steps=[
             RoutineStep(gesture_id="finished", prompt="sign 'finished'", hint="open palms flipped outward."),
@@ -253,12 +253,12 @@ _SEED: list[Routine] = [
     Routine(
         id="feelings-checkin",
         name="feelings check-in",
-        description="name what you feel — pain, tired, finished, or more.",
+        description="name what you feel, pain, tired, finished, or more.",
         scenario_tag="feelings",
         steps=[
             RoutineStep(gesture_id="hello", prompt="start with 'hello'", hint="open palm wave."),
             RoutineStep(gesture_id="tired", prompt="sign 'tired'", hint="fingers drooping at the knuckle."),
-            RoutineStep(gesture_id="pain", prompt="sign 'pain'", hint="index out — short firm jab."),
+            RoutineStep(gesture_id="pain", prompt="sign 'pain'", hint="index out, short firm jab."),
             RoutineStep(gesture_id="help", prompt="ask for 'help'", hint="thumb up fist, lifted on the other palm."),
             RoutineStep(gesture_id="thank_you", prompt="say 'thank you'", hint="flat hand from chin outward."),
         ],
@@ -266,7 +266,7 @@ _SEED: list[Routine] = [
     Routine(
         id="polite-pair",
         name="polite pair",
-        description="the two-word combo every kid hears — please and thank you.",
+        description="the two-word combo every kid hears, please and thank you.",
         scenario_tag="manners",
         steps=[
             RoutineStep(gesture_id="please", prompt="sign 'please'", hint="soft hand at the chest, small circle."),
@@ -276,7 +276,7 @@ _SEED: list[Routine] = [
     Routine(
         id="yes-no-warmup",
         name="yes / no warmup",
-        description="answer fast — yes, no, wait, finished.",
+        description="answer fast, yes, no, wait, finished.",
         scenario_tag="communication",
         steps=[
             RoutineStep(gesture_id="yes", prompt="sign 'yes'", hint="closed fist, gentle nod motion."),
@@ -301,7 +301,7 @@ _SEED: list[Routine] = [
     Routine(
         id="snack-time",
         name="snack time",
-        description="ask for what you want — eat, drink, more, finished.",
+        description="ask for what you want, eat, drink, more, finished.",
         scenario_tag="mealtime",
         steps=[
             RoutineStep(gesture_id="please", prompt="start with 'please'", hint="soft hand at the chest, small circle."),
@@ -314,19 +314,19 @@ _SEED: list[Routine] = [
     Routine(
         id="safety-drill",
         name="safety drill",
-        description="the urgent set — stop, help, pain, doctor.",
+        description="the urgent set, stop, help, pain, doctor.",
         scenario_tag="safety",
         steps=[
             RoutineStep(gesture_id="stop", prompt="sign 'stop'", hint="flat palm forward, fingers up, held still."),
             RoutineStep(gesture_id="help", prompt="sign 'help'", hint="thumb up fist lifted on the other palm."),
-            RoutineStep(gesture_id="pain", prompt="sign 'pain'", hint="index out — short firm jab."),
+            RoutineStep(gesture_id="pain", prompt="sign 'pain'", hint="index out, short firm jab."),
             RoutineStep(gesture_id="doctor", prompt="sign 'doctor'", hint="'d' hand tapped on the wrist."),
         ],
     ),
     Routine(
         id="house-tour",
         name="house tour",
-        description="walking signs around the house — home, bathroom, sleep.",
+        description="walking signs around the house, home, bathroom, sleep.",
         scenario_tag="home",
         steps=[
             RoutineStep(gesture_id="home", prompt="sign 'home'", hint="pinched fingertips from cheek to jaw."),
@@ -338,19 +338,19 @@ _SEED: list[Routine] = [
     Routine(
         id="come-and-go",
         name="come and go",
-        description="directions in motion — come, go, wait, more.",
+        description="directions in motion, come, go, wait, more.",
         scenario_tag="communication",
         steps=[
             RoutineStep(gesture_id="come", prompt="sign 'come'", hint="index finger beckoning, palm up."),
             RoutineStep(gesture_id="wait", prompt="sign 'wait'", hint="fingers half-curled, small wiggle."),
-            RoutineStep(gesture_id="go", prompt="sign 'go'", hint="index out, thumb up — off you go."),
+            RoutineStep(gesture_id="go", prompt="sign 'go'", hint="index out, thumb up, off you go."),
             RoutineStep(gesture_id="more", prompt="ask for 'more'", hint="pinched fingertips tapped together."),
         ],
     ),
     Routine(
         id="alphabet-vowels",
-        name="vowels — a · e · i · o · u",
-        description="the five vowels in a row — same anchor, five different shapes.",
+        name="vowels, a · e · i · o · u",
+        description="the five vowels in a row, same anchor, five different shapes.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_a", prompt="sign 'a'", hint="closed fist with the thumb resting along the side."),
@@ -362,7 +362,7 @@ _SEED: list[Routine] = [
     ),
     Routine(
         id="alphabet-easy-five",
-        name="easy five — a · b · c · l · y",
+        name="easy five, a · b · c · l · y",
         description="starter shapes that are visually distinct and easy to hold.",
         scenario_tag="alphabet",
         steps=[
@@ -375,29 +375,29 @@ _SEED: list[Routine] = [
     ),
     Routine(
         id="alphabet-pairs-mn",
-        name="tricky pair — m vs n",
+        name="tricky pair, m vs n",
         description="two letters that share a thumb-tucked shape; nail the difference.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_m", prompt="sign 'm' (three fingers over thumb)", hint="fold index, middle, and ring down over the thumb."),
             RoutineStep(gesture_id="letter_n", prompt="sign 'n' (two fingers over thumb)", hint="fold only index and middle over the thumb."),
-            RoutineStep(gesture_id="letter_t", prompt="now 't' — thumb peeks between fingers", hint="thumb tip pops up between index and middle knuckles."),
+            RoutineStep(gesture_id="letter_t", prompt="now 't', thumb peeks between fingers", hint="thumb tip pops up between index and middle knuckles."),
         ],
     ),
     Routine(
         id="alphabet-pairs-kp",
-        name="tricky pair — k vs p",
+        name="tricky pair, k vs p",
         description="same hand shape, different palm direction.",
         scenario_tag="alphabet",
         steps=[
-            RoutineStep(gesture_id="letter_k", prompt="sign 'k' — index up, middle out", hint="v-shape with thumb in the gap; palm faces forward."),
-            RoutineStep(gesture_id="letter_p", prompt="sign 'p' — same shape, palm down", hint="tip the whole hand so the index aims at the floor."),
+            RoutineStep(gesture_id="letter_k", prompt="sign 'k', index up, middle out", hint="v-shape with thumb in the gap; palm faces forward."),
+            RoutineStep(gesture_id="letter_p", prompt="sign 'p', same shape, palm down", hint="tip the whole hand so the index aims at the floor."),
         ],
     ),
     Routine(
         id="alphabet-pairs-gq",
-        name="tricky pair — g vs q",
-        description="another rotation pair — g points forward, q points down.",
+        name="tricky pair, g vs q",
+        description="another rotation pair, g points forward, q points down.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_g", prompt="sign 'g'", hint="fist on its side; thumb and index point forward."),
@@ -406,8 +406,8 @@ _SEED: list[Routine] = [
     ),
     Routine(
         id="alphabet-pairs-uv",
-        name="tricky pair — u vs v",
-        description="two fingers up — together for u, spread for v.",
+        name="tricky pair, u vs v",
+        description="two fingers up, together for u, spread for v.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_u", prompt="sign 'u'", hint="index and middle straight up, touching."),
@@ -417,18 +417,18 @@ _SEED: list[Routine] = [
     Routine(
         id="spell-mom",
         name="spell 'mom'",
-        description="your first family word — three letters, three shapes.",
+        description="your first family word, three letters, three shapes.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_m", prompt="1/3 · sign 'm'", hint="fold three fingers down over the thumb."),
             RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="fingertips touch the thumb to form an o."),
-            RoutineStep(gesture_id="letter_m", prompt="3/3 · sign 'm' again", hint="back to the m shape — pause, hold, breathe."),
+            RoutineStep(gesture_id="letter_m", prompt="3/3 · sign 'm' again", hint="back to the m shape, pause, hold, breathe."),
         ],
     ),
     Routine(
         id="spell-dad",
         name="spell 'dad'",
-        description="another family word — d to a and back.",
+        description="another family word, d to a and back.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_d", prompt="1/3 · sign 'd'", hint="index up; the other three curl to meet the thumb pad."),
@@ -450,7 +450,7 @@ _SEED: list[Routine] = [
     Routine(
         id="spell-cat",
         name="spell 'cat'",
-        description="starter animal — three crisp letters.",
+        description="starter animal, three crisp letters.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_c", prompt="1/3 · sign 'c'", hint="fingers and thumb curve into a c."),
@@ -461,40 +461,40 @@ _SEED: list[Routine] = [
     Routine(
         id="spell-dog",
         name="spell 'dog'",
-        description="another animal — d, then o, then g.",
+        description="another animal, d, then o, then g.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_d", prompt="1/3 · sign 'd'", hint="index up; others curl to meet the thumb."),
-            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o' — fingertips meet the thumb."),
+            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o', fingertips meet the thumb."),
             RoutineStep(gesture_id="letter_g", prompt="3/3 · sign 'g'", hint="fist on its side, thumb and index forward."),
         ],
     ),
     Routine(
         id="spell-fox",
         name="spell 'fox'",
-        description="shape jump — f, o, x — three very different hands.",
+        description="shape jump, f, o, x, three very different hands.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_f", prompt="1/3 · sign 'f'", hint="thumb and index pinch; middle/ring/pinky stay tall."),
-            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o' — fingertips meet the thumb."),
+            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o', fingertips meet the thumb."),
             RoutineStep(gesture_id="letter_x", prompt="3/3 · sign 'x'", hint="fist with the index out and bent at the knuckle."),
         ],
     ),
     Routine(
         id="spell-zoo",
         name="spell 'zoo'",
-        description="trace a z, then double 'o' — three shapes, two repeated.",
+        description="trace a z, then double 'o', three shapes, two repeated.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_z", prompt="1/3 · sign 'z'", hint="point with the index and trace a clean z."),
-            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o' — fingertips meet the thumb."),
-            RoutineStep(gesture_id="letter_o", prompt="3/3 · sign 'o' again", hint="hold the same 'o' shape — pause for the gap."),
+            RoutineStep(gesture_id="letter_o", prompt="2/3 · sign 'o'", hint="round 'o', fingertips meet the thumb."),
+            RoutineStep(gesture_id="letter_o", prompt="3/3 · sign 'o' again", hint="hold the same 'o' shape, pause for the gap."),
         ],
     ),
     Routine(
         id="spell-hi",
         name="spell 'hi'",
-        description="your shortest spell-along — just two letters.",
+        description="your shortest spell-along, just two letters.",
         scenario_tag="alphabet",
         steps=[
             RoutineStep(gesture_id="letter_h", prompt="1/2 · sign 'h'", hint="index and middle stacked, pointing sideways."),
@@ -620,6 +620,104 @@ _SEED: list[Routine] = [
             RoutineStep(gesture_id="letter_u", prompt="2/3 · sign 'u'", hint="index and middle straight up, touching."),
             RoutineStep(gesture_id="letter_n", prompt="3/3 · sign 'n'", hint="fold index and middle over the thumb."),
         ],
+    ),    Routine(
+        id="book-club",
+        name="book club",
+        description="pick a book, ask for more, then wrap it up. three two-hand signs in a row.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_book", prompt="1/3 · sign 'book'", hint="press your palms together, then open them like the covers of a book."),
+            RoutineStep(gesture_id="both_more", prompt="2/3 · sign 'more'", hint="pinch the fingertips of each hand and tap them together twice."),
+            RoutineStep(gesture_id="both_finished", prompt="3/3 · sign 'all done'", hint="both open hands, fingers spread, flip outward at the same time."),
+        ],
+    ),
+    Routine(
+        id="playground-pals",
+        name="playground pals",
+        description="make a friend and invite them to play ball.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_friend", prompt="1/3 · sign 'friend'", hint="hook your index fingers together, then swap which one is on top."),
+            RoutineStep(gesture_id="both_play", prompt="2/3 · sign 'play'", hint="both hands in a 'y', thumbs and pinkies out, twist them gently."),
+            RoutineStep(gesture_id="both_ball", prompt="3/3 · sign 'ball'", hint="curve the fingers of both hands and touch the tips around a ball."),
+        ],
+    ),
+    Routine(
+        id="rainy-day",
+        name="rainy day",
+        description="it's raining and chilly, so stay in for now.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_rain", prompt="1/3 · sign 'rain'", hint="curved hands drop down together with little fluttering taps."),
+            RoutineStep(gesture_id="both_cold", prompt="2/3 · sign 'cold'", hint="both fists up near your shoulders, give them a shiver."),
+            RoutineStep(gesture_id="both_now", prompt="3/3 · sign 'now'", hint="both bent hands drop down together, once, right here."),
+        ],
+    ),
+    Routine(
+        id="family-hug",
+        name="family hug",
+        description="tell your family how much they mean to you.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_family", prompt="1/3 · sign 'family'", hint="two 'f' hands circle outward and meet again at the pinkies."),
+            RoutineStep(gesture_id="both_love", prompt="2/3 · sign 'love'", hint="cross both fists over your heart and hold them close."),
+            RoutineStep(gesture_id="both_baby", prompt="3/3 · sign 'baby'", hint="arms cradled one over the other, rock them side to side."),
+        ],
+    ),
+    Routine(
+        id="first-day",
+        name="first day at school",
+        description="say your name and ask for help when you need it.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_school", prompt="1/3 · sign 'school'", hint="flat hand claps down twice onto your other open palm."),
+            RoutineStep(gesture_id="both_name", prompt="2/3 · sign 'name'", hint="two-finger 'h' hands cross and tap each other twice."),
+            RoutineStep(gesture_id="both_help", prompt="3/3 · sign 'help'", hint="rest a thumbs-up fist on your open palm and lift both together."),
+        ],
+    ),
+    Routine(
+        id="check-up",
+        name="check-up time",
+        description="a visit to the doctor, then all done.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_doctor", prompt="1/3 · sign 'doctor'", hint="'d' hand taps the inside of your other wrist, like checking a pulse."),
+            RoutineStep(gesture_id="both_help", prompt="2/3 · sign 'help'", hint="rest a thumbs-up fist on your open palm and lift both together."),
+            RoutineStep(gesture_id="both_finished", prompt="3/3 · sign 'all done'", hint="both open hands, fingers spread, flip outward at the same time."),
+        ],
+    ),
+    Routine(
+        id="road-trip",
+        name="road trip",
+        description="hop in the car, open the window, see something big.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_car", prompt="1/3 · sign 'car'", hint="two fists grip an invisible wheel and steer side to side."),
+            RoutineStep(gesture_id="both_open", prompt="2/3 · sign 'open'", hint="flat hands side by side, then swing apart like double doors."),
+            RoutineStep(gesture_id="both_big", prompt="3/3 · sign 'big'", hint="two 'l' hands start close together and pull apart."),
+        ],
+    ),
+    Routine(
+        id="bedtime-story",
+        name="bedtime story",
+        description="night falls, grab a book, read it again.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_night", prompt="1/3 · sign 'night'", hint="curved hand dips down over the back of your flat arm, a setting sun."),
+            RoutineStep(gesture_id="both_book", prompt="2/3 · sign 'book'", hint="press your palms together, then open them like the covers of a book."),
+            RoutineStep(gesture_id="both_again", prompt="3/3 · sign 'again'", hint="curved hand flips over and lands in your flat palm."),
+        ],
+    ),
+    Routine(
+        id="big-feelings-two-hands",
+        name="big feelings, both hands",
+        description="name a scary moment, say what you want, end with love.",
+        scenario_tag="two hands",
+        steps=[
+            RoutineStep(gesture_id="both_scared", prompt="1/3 · sign 'scared'", hint="both fists spring open in front of your chest, fingers wide."),
+            RoutineStep(gesture_id="both_want", prompt="2/3 · sign 'want'", hint="both claw hands, palms up, pull in toward your body."),
+            RoutineStep(gesture_id="both_love", prompt="3/3 · sign 'love'", hint="cross both fists over your heart and hold them close."),
+        ],
     ),
 ]
 
@@ -630,8 +728,8 @@ MAX_STEPS = 6
 
 def _known_gesture_ids() -> set[str]:
     from core import vision_path  # noqa: F401
-    from vision import GESTURES  # type: ignore[import-not-found]
-    return set(GESTURES.keys())
+    from vision import SIGN_IDS  # type: ignore[import-not-found]
+    return set(SIGN_IDS)
 
 
 class RoutineService:

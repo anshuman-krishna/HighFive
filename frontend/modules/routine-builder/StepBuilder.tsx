@@ -21,10 +21,10 @@ export function StepBuilder({ steps, maxSteps, onRemove, onMoveUp, onMoveDown }:
   }
 
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+    <div className="hf-panel p-6">
       <div className="flex items-baseline justify-between">
         <div>
-          <p className="text-xs uppercase tracking-widest text-ink-faint">steps</p>
+          <p className="text-xs font-semibold text-ink-faint">steps</p>
           <p className="font-display text-lg">
             {steps.length} / {maxSteps}
           </p>

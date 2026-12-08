@@ -9,8 +9,8 @@ type Props = {
 
 export function GestureSelector({ onAdd, disabled }: Props) {
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
-      <p className="text-xs uppercase tracking-widest text-ink-faint">gesture library</p>
+    <div className="hf-panel p-6">
+      <p className="text-xs font-semibold text-ink-faint">gesture library</p>
       <p className="mt-1 font-display text-lg">tap to add a step</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {GESTURE_LIST.map((g) => (

@@ -11,10 +11,10 @@ export function FingerHeatmap({ heat }: Props) {
   const hottest = heat.reduce((best, h) => (h.share > best.share ? h : best), heat[0] ?? null);
 
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+    <div className="hf-panel p-6">
       <div className="flex items-baseline justify-between">
         <div>
-          <p className="text-xs uppercase tracking-widest text-ink-faint">finger heatmap</p>
+          <p className="text-xs font-semibold text-ink-faint">finger heatmap</p>
           <p className="font-display text-lg">joints that most often drift</p>
         </div>
         <span className="text-xs text-ink-faint">

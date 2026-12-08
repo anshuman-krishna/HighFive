@@ -37,10 +37,10 @@ export function TrendChart({ trend }: Props) {
   const floorY = y(SUCCESS_ACCURACY_FLOOR);
 
   return (
-    <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+    <div className="hf-panel p-6">
       <div className="flex items-baseline justify-between">
         <div>
-          <p className="text-xs uppercase tracking-widest text-ink-faint">accuracy trend</p>
+          <p className="text-xs font-semibold text-ink-faint">accuracy trend</p>
           <p className="font-display text-lg">last {n} sessions</p>
         </div>
         <span className="text-xs text-ink-faint">dashed line · {SUCCESS_ACCURACY_FLOOR.toFixed(2)} success floor</span>
@@ -53,8 +53,8 @@ export function TrendChart({ trend }: Props) {
       >
         <defs>
           <linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4b6eff" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#4b6eff" stopOpacity="0" />
+            <stop offset="0%" stopColor="#7b83f0" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#7b83f0" stopOpacity="0" />
           </linearGradient>
         </defs>
 

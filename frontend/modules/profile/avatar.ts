@@ -4,7 +4,7 @@ export const AVATAR_BG: Record<ProfileAvatarKey, string> = {
   peach: "bg-accent-peach text-ink",
   mint: "bg-accent-mint text-ink",
   lilac: "bg-accent-lilac text-ink",
-  brand: "bg-brand-500 text-white",
+  brand: "bg-brand-500 text-ink",
 };
 
 export const AVATAR_KEYS: ProfileAvatarKey[] = ["peach", "mint", "lilac", "brand"];

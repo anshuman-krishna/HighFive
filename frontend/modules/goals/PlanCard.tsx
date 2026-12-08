@@ -10,8 +10,8 @@ export function PlanCard({ plan, owner }: { plan: PlanInput; owner: string }) {
   return (
     <div className="relative rotate-[0.6deg] rounded-[22px] border border-ink/15 bg-[#fffdf8] shadow-[0_2px_0_0_rgba(26,29,38,0.9),0_24px_40px_-24px_rgba(26,29,38,0.35)]">
       <div className="flex items-center justify-between border-b border-dashed border-ink/20 px-6 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">practice plan</span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">{owner}</span>
+        <span className="text-[11px] font-semibold text-ink-faint">practice plan</span>
+        <span className="text-[11px] font-semibold text-ink-faint">{owner}</span>
       </div>
 
       <div className="px-6 pb-6 pt-5">
@@ -62,7 +62,7 @@ export function PlanCard({ plan, owner }: { plan: PlanInput; owner: string }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">{label}</dt>
+      <dt className="text-[11px] font-semibold text-ink-faint">{label}</dt>
       <dd className="truncate font-medium">{value}</dd>
     </div>
   );

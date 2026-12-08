@@ -10,9 +10,9 @@ from models.cv_result import CVResult
 
 
 _SUGGESTIONS = {
-    "correct": "nailed it — hold that shape.",
+    "correct": "nailed it, hold that shape.",
     "partial": "almost there, steady your hand.",
-    "incorrect": "let's reset — watch the loop and try again.",
+    "incorrect": "let's reset, watch the loop and try again.",
 }
 
 

@@ -10,3 +10,4 @@ class LessonsResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     env: str
+    read_only: bool = False

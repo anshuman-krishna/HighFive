@@ -7,7 +7,7 @@ import { Checkbox, PasswordInput, TextInput } from "@/components/form/inputs";
 import { AuthError, login, type AuthSession } from "@/services/auth";
 import { EMAIL_RE, completeSignIn } from "./session";
 
-export const DEMO = { email: "demo@highfive.app", password: "practise-daily" };
+export { DEMO } from "./session";
 
 type Props = {
   onDone: (session: AuthSession) => void;

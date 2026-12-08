@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { usePracticeStore } from "@/lib/practice-store";
+import { READ_ONLY } from "@/lib/site-status";
 import { fetchGoals, savePlan, type LearningPlan, type PlanInput } from "@/services/goals";
 
 export function toPlanInput(plan: PlanInput | LearningPlan): PlanInput {
@@ -23,7 +24,7 @@ export function toPlanInput(plan: PlanInput | LearningPlan): PlanInput {
 async function syncPendingPlan(profileId: string) {
   const { pendingPlans, storePlan } = usePracticeStore.getState();
   const pending = pendingPlans[profileId];
-  if (!pending) return;
+  if (!pending || READ_ONLY) return;
   try {
     const snap = await savePlan(profileId, toPlanInput(pending));
     if (snap.plan) storePlan(profileId, snap.plan, true);

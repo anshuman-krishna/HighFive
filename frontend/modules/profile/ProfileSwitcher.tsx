@@ -43,7 +43,7 @@ export function ProfileSwitcher() {
       {hydrated && !session && (
         <Link
           href="/login"
-          className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-soft md:inline-flex"
+          className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-soft md:inline-flex"
         >
           sign in
         </Link>

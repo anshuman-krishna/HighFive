@@ -21,7 +21,7 @@ export function Fingerspell({ word, placeholder }: { word: string; placeholder: 
           } ${ghost ? "opacity-40" : ""}`}
         >
           <HandDiagram gestureId={id} className="h-[72px] w-[60px]" label={`letter ${id.slice(-1)}`} />
-          <span className="font-mono text-xs uppercase tracking-widest text-ink-soft">{id.slice(-1)}</span>
+          <span className="text-xs font-semibold text-ink-soft">{id.slice(-1)}</span>
         </div>
       ))}
     </div>

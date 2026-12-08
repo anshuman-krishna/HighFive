@@ -6,6 +6,7 @@ import { Counter } from "@/components/form/Counter";
 import { Segmented } from "@/components/form/choices";
 import { addDays, dayKey } from "@/lib/dates";
 import { usePracticeStore } from "@/lib/practice-store";
+import { READ_ONLY } from "@/lib/site-status";
 import { syncPractice } from "./usePracticeClock";
 
 type When = "today" | "yesterday" | "two";
@@ -20,7 +21,8 @@ export function ManualLog({ profileId }: { profileId: string }) {
     const offset = when === "today" ? 0 : when === "yesterday" ? -1 : -2;
     usePracticeStore.getState().addSeconds(profileId, minutes * 60, addDays(dayKey(), offset));
     void syncPractice();
-    setNote(`added ${minutes} min ${when === "today" ? "to today" : when === "yesterday" ? "to yesterday" : "to two days ago"}.`);
+    const day = when === "today" ? "to today" : when === "yesterday" ? "to yesterday" : "to two days ago";
+    setNote(`added ${minutes} min ${day}${READ_ONLY ? ", kept on this device for now" : ""}.`);
   }
 
   return (

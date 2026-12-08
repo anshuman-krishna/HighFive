@@ -1,22 +1,22 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { GestureId } from "@/modules/mirror/gestures";
+import type { SignId } from "@/modules/mirror/signs";
 
 const STABILITY_MS = 500;
 const REPEAT_COOLDOWN_MS = 400;
 
 export function usePhraseBuilder() {
-  const [phrase, setPhrase] = useState<GestureId[]>([]);
-  const [stableGesture, setStableGesture] = useState<GestureId | null>(null);
+  const [phrase, setPhrase] = useState<SignId[]>([]);
+  const [stableGesture, setStableGesture] = useState<SignId | null>(null);
 
-  const candidateRef = useRef<GestureId | null>(null);
+  const candidateRef = useRef<SignId | null>(null);
   const candidateStartRef = useRef(0);
-  const lastAppendedRef = useRef<GestureId | null>(null);
+  const lastAppendedRef = useRef<SignId | null>(null);
   const lastAppendedAtRef = useRef(0);
   const releasedRef = useRef(true);
 
-  const feed = useCallback((gestureId: GestureId | null, now: number) => {
+  const feed = useCallback((gestureId: SignId | null, now: number) => {
     if (gestureId === null) {
       candidateRef.current = null;
       candidateStartRef.current = 0;

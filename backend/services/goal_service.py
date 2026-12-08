@@ -16,9 +16,18 @@ def local_today(tz_offset_minutes: int = 0) -> date:
 
 
 class GoalService:
-    def __init__(self) -> None:
+    def __init__(self, *, seed_demo: bool = False) -> None:
         self._plans: dict[str, LearningPlan] = {}
         self._practice: dict[str, dict[date, int]] = defaultdict(dict)
+        if seed_demo:
+            from services.demo_data import seed_goals
+            from services.progress_service import progress_service
+
+            seed_goals(self, progress_service)
+
+    def reset(self) -> None:
+        self._plans.clear()
+        self._practice.clear()
 
     def get_plan(self, profile_id: str) -> LearningPlan | None:
         return self._plans.get(profile_id)
@@ -93,4 +102,4 @@ class GoalService:
         )
 
 
-goal_service = GoalService()
+goal_service = GoalService(seed_demo=True)

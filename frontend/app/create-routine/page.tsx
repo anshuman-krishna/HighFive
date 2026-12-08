@@ -8,6 +8,7 @@ import { GESTURE_LIST, type GestureId } from "@/modules/mirror/gestures";
 import { GestureSelector } from "@/modules/routine-builder/GestureSelector";
 import { RoutinePreview } from "@/modules/routine-builder/RoutinePreview";
 import { StepBuilder } from "@/modules/routine-builder/StepBuilder";
+import { allowWrite } from "@/lib/site-status";
 import { useAppStore } from "@/lib/store";
 import {
   createRoutine,
@@ -122,6 +123,7 @@ function CreateRoutineInner() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (invalidStepIds.length > 0) return null;
+      if (!allowWrite("save-routine")) return null;
       if (editId) {
         return updateRoutine(editId, {
           name,
@@ -156,7 +158,7 @@ function CreateRoutineInner() {
   return (
     <div className="container-page flex flex-col gap-8 py-12">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-wide text-ink-faint">{editId ? "edit routine" : "new routine"}</p>
+        <p className="text-xs font-semibold text-ink-faint">{editId ? "edit routine" : "new routine"}</p>
         <h1 className="font-display text-3xl font-bold md:text-4xl">
           {editId ? "edit your routine" : "build a routine"}
         </h1>
@@ -168,9 +170,9 @@ function CreateRoutineInner() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-6">
-          <div className="rounded-3xl border border-ink/5 bg-white p-6 shadow-soft">
+          <div className="hf-panel p-6">
             <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-widest text-ink-faint">name</span>
+              <span className="text-xs font-semibold text-ink-faint">name</span>
               <input
                 type="text"
                 maxLength={120}
@@ -181,7 +183,7 @@ function CreateRoutineInner() {
               />
             </label>
             <label className="mt-4 flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-widest text-ink-faint">description</span>
+              <span className="text-xs font-semibold text-ink-faint">description</span>
               <input
                 type="text"
                 maxLength={400}

@@ -23,3 +23,6 @@ export function safeNext(raw: string | null): string | null {
 }
 
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+// the household that ships with the app, open to anyone looking around
+export const DEMO = { email: "demo@highfive.app", password: "practise-daily" };

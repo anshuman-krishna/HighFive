@@ -14,7 +14,7 @@ type Piece = {
   size: number;
 };
 
-const COLORS = ["#7cd6b6", "#ffc8a8", "#c7b8ff", "#4b6eff"];
+const COLORS = ["#7cd6b6", "#ff7049", "#c7b8ff", "#ffd25e", "#7b83f0"];
 const PIECE_COUNT = 70;
 const DURATION_MS = 1200;
 
