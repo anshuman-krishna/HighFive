@@ -22,7 +22,23 @@ export const HAND_LANDMARKER_OPTIONS = {
   minTrackingConfidence: 0.5,
 } satisfies Partial<HandLandmarkerOptions>;
 
+// mediapipe's wasm writes its own info/warning chatter (e.g. "INFO: Created
+// TensorFlow Lite XNNPACK delegate for CPU.") to stderr, which lands in
+// console.error and trips the next.js dev overlay. drop just those lines.
+const WASM_NOISE = /^(INFO|W\d{4}|I\d{4}):|XNNPACK delegate|gl_context|OpenGL error checking/;
+let consoleFiltered = false;
+function silenceWasmNoise() {
+  if (consoleFiltered || typeof console === "undefined") return;
+  consoleFiltered = true;
+  const original = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && WASM_NOISE.test(args[0])) return;
+    original(...args);
+  };
+}
+
 export async function createHandLandmarker(): Promise<HandLandmarker> {
+  silenceWasmNoise();
   const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
   try {
     return await HandLandmarker.createFromOptions(vision, {
